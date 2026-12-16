@@ -4,7 +4,7 @@ GTAG=next(l for l in open(f'{ROOT}/about/index.html').read().split('\n') if 'G-S
 SHIP={"@type":"OfferShippingDetails","shippingRate":{"@type":"MonetaryAmount","value":"0","currency":"JPY"},"shippingDestination":{"@type":"DefinedRegion","addressCountry":"JP"},"deliveryTime":{"@type":"ShippingDeliveryTime","handlingTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":0,"unitCode":"DAY"},"transitTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":0,"unitCode":"DAY"}}}
 RET={"@type":"MerchantReturnPolicy","applicableCountry":"JP","returnPolicyCategory":"https://schema.org/MerchantReturnNotPermitted","merchantReturnLink":"https://mendomilab.com/ja/tokushoho/"}
 
-OG={'games/overproduction-factory/':'og_of.png','games/suppliers-puzzle/':'og_sp.png','ja/games/factory/':'og_ja_of.png','ja/games/supplier/':'og_ja_sp.png','ja/games/pasta/':'og_ja_pasta.png','ja/games/kadou/':'og.png','ja/games/jidoka/':'og.png','games/availability-vs-utilization/':'og.png'}
+OG={'games/overproduction-factory/':'og_of.png','games/suppliers-puzzle/':'og_sp.png','ja/games/factory/':'og_ja_of.png','ja/games/supplier/':'og_ja_sp.png','ja/games/pasta/':'og_ja_pasta.png','ja/games/kadou/':'og.png','ja/games/jidoka/':'og.png','games/courage-to-stop/':'og.png','games/availability-vs-utilization/':'og.png'}
 PRODUCTS={
  'games/overproduction-factory/':('Overproduction Factory Pro','Pro edition with a settings panel for your own line and a facilitator guide (PDF). A browser game on overproduction, takt time and staffing.',[('Individual',29,'https://buy.stripe.com/3cI6ozaAicjl1H06K3cV20a'),('Team',199,'https://buy.stripe.com/dRm28j9we4QTfxQd8rcV20b')],'USD'),
  'games/suppliers-puzzle/':("The Supplier's Puzzle Pro",'Pro edition with visible cost formulas, settings for your own suppliers and a facilitator guide (PDF). A browser game on heijunka from the supplier side.',[('Individual',49,'https://buy.stripe.com/aFadR1aAi4QTetM5FZcV20c'),('Team',299,'https://buy.stripe.com/14A5kv23M835bhAfgzcV20d')],'USD'),
@@ -213,7 +213,28 @@ page('ja','ja/games/jidoka/',
   ('インストールや登録はいりますか？','いりません。ブラウザでそのまま遊べます。'),
   ('自分の工場の数字に合わせられますか？','相談してください。不良の割合 止まる時間 注文の数を変えた版を作ることができます（最初の1往復は無料）。')],
  [('無料で遊ぶ','../../play/jidoka/','primary'),('作った人に相談する','../../consult/','ghost')],
- None,'ja/games/jidoka/','止める勇気のある工場')
+ 'games/courage-to-stop/','ja/games/jidoka/','止める勇気のある工場')
+
+
+# ---------- EN: The Factory with the Courage to Stop ----------
+page('en','games/courage-to-stop/',
+ "The Factory with the Courage to Stop | Jidoka and Andon Training Game | Mendomi Lab",
+ "A free browser game on jidoka and andon. Keep running, stop for a quick fix, or stop and fix the root cause, and see what each one does to 5 days of profit.",
+ "The Factory with the Courage to Stop: a game on jidoka and andon in the Toyota Production System",
+ "Stopping the line costs you output today, so many teams keep running even when something is wrong. Jidoka in the Toyota Production System means calling out a problem, stopping, and fixing its cause. In this game you run a line for 5 days in three ways: keep running, stop for a quick fix, or stop and fix the root cause. You see in numbers and money what happens when you accept today's loss and fix the cause.",
+ [('What participants learn','<ul><li><b>Keep running</b>: the line never stops that day, but defects become normal and the ones that slip past inspection reach the customer</li><li><b>Stop for a quick fix</b>: no defects get out. A necessary first step, but the cause stays, so problems do not go down</li><li><b>Stop and fix the root cause</b>: you lose the most on day 1, but problems drop and the running total passes "keep running" on day 2</li><li>The courage to stop is the courage to call out a problem and fix its cause</li></ul>'),
+  ('Who it is for and how long it takes','<p>New-hire and team-leader training in manufacturing, and operations management classes. 15–20 minutes alone. In a workshop, allow 30–45 minutes and ask people to guess before each result (\'Will profit go down if we stop?\') to get a better discussion.</p>'),
+  ('How a session runs','<ol><li><b>Stage 1 (keep running or stop?)</b>: after a guess, compare 5 days of keeping running with 5 days of stopping for quick fixes</li><li><b>Debrief</b>: the facilitator asks, "No defects get out now. So why don\'t the problems go down?"</li><li><b>Stage 2 (why do we stop?)</b>: run 5 days of stopping to fix the root cause and compare all three</li><li><b>Take it back to work</b>: "In your workplace, when a problem occurs, who calls it out, how, and who responds?"</li></ol>'),
+  ('Game assumptions','<p>The line in this game is made up, with its problems exaggerated on purpose. The defect rate, stop times and "half as many problems the next day" are illustrative numbers. In real plants it can take days to find the root cause, and problems can come back after a fix. The rules and formulas are listed inside the game.</p>'),
+  ('Price','<p>Free, no sign-up. If you would like a version with your own plant\'s numbers (defect rate, stop times, orders), <a href="../../consult/">get in touch</a> (the first reply is free).</p>')],
+ [('What is jidoka?','When a problem occurs, the machine or the person stops the line right there. The aim is to keep defects from flowing to the next process and to make problems visible.'),
+  ('What is andon?','A way to call out a problem and get help. The operator pulls a cord or presses a button, the team leader comes, they deal with it together, and the line stops if needed.'),
+  ('Is a quick fix a bad thing?','No. It is a necessary first step to keep defects in and get the line going again. But if you stop there, the cause stays and the same problems come back every day.'),
+  ('Why does fixing the root cause lose the most on day 1?','Tracing the cause makes each stop longer. In return, problems start to drop from the next day, so by day 2 the running total is higher than keeping running.'),
+  ('Do I need to install or sign up?','No. It runs in your browser.'),
+  ('Can it use my plant\'s numbers?','Get in touch. A version with your own defect rate, stop times and orders can be made (the first reply is free).')],
+ [('Play free','../../play/courage-to-stop/','primary'),('Talk to the maker','../../consult/','ghost')],
+ 'games/courage-to-stop/','ja/games/jidoka/','The Factory with the Courage to Stop')
 
 # ---------- EN: Stalled Factory, Paused Factory ----------
 page('en','games/availability-vs-utilization/',

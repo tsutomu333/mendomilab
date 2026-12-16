@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>/* ?notrack=1 once = this browser is not counted (owner's own visits). ?notrack=0 undoes it */window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SGX5EJT1CN');(function(){var off=false;try{if(/[?&]notrack=1/.test(location.search))localStorage.setItem('notrack','1');if(/[?&]notrack=0/.test(location.search))localStorage.removeItem('notrack');off=localStorage.getItem('notrack')==='1';}catch(e){}if(!off){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-SGX5EJT1CN';document.head.appendChild(s);}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Factory with the Courage to Stop | Jidoka and Andon in the Toyota Production System | Mendomi Lab</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mendomi Lab">
+<meta property="og:title" content="The Factory with the Courage to Stop | Jidoka and Andon in the Toyota Production System | Mendomi Lab">
+<meta property="og:description" content="Keep running, quick fix, or stop and fix the root cause? A free browser game on jidoka and andon: see why stopping to fix the cause pays off over 5 days.">
+<meta property="og:image" content="https://mendomilab.com/assets/social/og.png">
+<meta property="og:url" content="https://mendomilab.com/play/courage-to-stop/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Keep running, quick fix, or stop and fix the root cause? A free browser game on jidoka and andon: see why stopping to fix the cause pays off over 5 days.">
+<link rel="canonical" href="https://mendomilab.com/play/courage-to-stop/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=IBM+Plex+Mono:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+</head>
+<body>
+<style>
+/* Layout: 造りすぎ工場・回らないパスタ屋と同じ1本の縦の流れ。上から2種類の止まり→注文→設備→結果 */
+:root{
+  --bg:#E8ECE6; --surface:#F8F9F6; --fg:#1B221E; --muted:#58645D; --line:#C7CEC6;
+  --tape:#E6AE0B; --tape-ink:#1B221E; --good:#2C8253; --bad:#C2412D; --btn:#1B221E; --btn-fg:#F8F9F6; --stamp:#C8322A;
+  --run:#2C8253; --hold:#E6AE0B; --down:#C2412D; --empty:#DDE2DB;
+  --display:"Dela Gothic One","Hiragino Sans","Yu Gothic",sans-serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  --num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111613; --surface:#1A201C; --fg:#E6ECE7; --muted:#97A39C; --line:#2D3731;
+  --tape:#E6AE0B; --tape-ink:#151515; --good:#52B381; --bad:#E3634C; --btn:#E6AE0B; --btn-fg:#151515; --stamp:#E8604F;
+  --run:#52B381; --hold:#E6AE0B; --down:#E3634C; --empty:#252D28; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111613; --surface:#1A201C; --fg:#E6ECE7; --muted:#97A39C; --line:#2D3731;
+  --tape:#E6AE0B; --tape-ink:#151515; --good:#52B381; --bad:#E3634C; --btn:#E6AE0B; --btn-fg:#151515; --stamp:#E8604F;
+  --run:#52B381; --hold:#E6AE0B; --down:#E3634C; --empty:#252D28; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto;padding-block:24px 48px;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--display);font-weight:400;font-size:2rem;line-height:1.2;margin:0;text-wrap:balance}
+.stage{font-family:var(--num);font-size:.75rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.mission{margin:0}
+.mission b{background:linear-gradient(transparent 60%, color-mix(in srgb,var(--tape) 55%, transparent) 60%)}
+rt{font-size:.62em;color:var(--muted);font-family:var(--body);font-weight:400}
+
+.tabs{display:flex;gap:8px}
+.tabs button{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--fg);font-family:var(--body);font-size:.9rem;cursor:pointer;text-align:left;line-height:1.35}
+.tabs button small{display:block;font-family:var(--num);font-size:.68rem;letter-spacing:.1em;color:var(--muted)}
+.tabs button[aria-pressed="true"]{border-color:var(--fg);border-width:2px;padding:9px 11px;font-weight:700}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kind{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;border-top:6px solid var(--k)}
+.kind h3{margin:0;font-size:1rem}
+.kind p{margin:4px 0 0;font-size:.8rem;color:var(--muted)}
+.kind .name{margin-top:8px;font-size:.95rem;font-weight:700;color:var(--fg)}
+
+.clock{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
+.clock .time{font-family:var(--num);font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+.pbar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--tape)}
+.clock .made{font-family:var(--num);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+
+.flow{display:flex;flex-direction:column;gap:10px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.box h3{margin:0;font-size:1.05rem;font-weight:700}
+.sub{font-size:.78rem;color:var(--muted)}
+.sub b{white-space:nowrap}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+.order{font-family:var(--num);font-weight:600;font-size:1.5rem;text-align:right;line-height:1.1}
+.order small{display:block;font-family:var(--body);font-size:.68rem;font-weight:400;color:var(--muted)}
+.choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.choices button{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--fg);font-family:var(--body);font-size:.85rem;cursor:pointer}
+.choices button[aria-pressed="true"]{background:var(--tape);color:var(--tape-ink);border-color:var(--tape);font-weight:700}
+.choices button:disabled{opacity:.4;cursor:default}
+
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:40px;height:40px;font-size:1.3rem;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--fg);line-height:1;cursor:pointer;font-family:var(--body)}
+.stepper button:disabled{opacity:.35;cursor:default}
+.stepper output{min-width:64px;text-align:center;font-family:var(--num);font-weight:600;font-size:1.3rem;line-height:1.1}
+.stepper output small{display:block;font-family:var(--body);font-size:.68rem;font-weight:400;color:var(--muted)}
+button:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+
+.machines{display:flex;flex-direction:column;gap:8px}
+.mach{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center}
+.mach .lab{font-size:.78rem;color:var(--muted)}
+.mach .cnt{font-family:var(--num);font-size:.78rem;font-variant-numeric:tabular-nums;min-width:3.5em;text-align:right}
+.tl{display:flex;height:26px;border-radius:4px;overflow:hidden;background:var(--empty);border:1px solid var(--line)}
+.tl span{display:flex;align-items:center;justify-content:center;height:100%;font-size:.68rem;white-space:nowrap;overflow:hidden;font-weight:700}
+.tl .g{background:var(--run);color:#F8F9F6}.tl .y{background:var(--hold);color:#1B221E}.tl .r{background:var(--down);color:#F8F9F6}
+.ticks{display:flex;justify-content:space-between;font-family:var(--num);font-size:.68rem;color:var(--muted);margin-left:60px;margin-right:52px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.72rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.meter{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.meter .k{font-size:.78rem;color:var(--muted);line-height:1.3}
+.meter .v{font-family:var(--num);font-weight:600;font-size:1.4rem;font-variant-numeric:tabular-nums;line-height:1.2}
+.meter .f{font-size:.68rem;color:var(--muted)}
+.meter.bad .v{color:var(--bad)}
+
+.ledger{width:100%;border-collapse:collapse;font-size:.9rem}
+.ledger td{padding:6px 0;border-bottom:1px solid var(--line)}
+.ledger td:last-child{text-align:right;font-family:var(--num);font-variant-numeric:tabular-nums}
+.ledger tr.total td{border-bottom:none;font-weight:700;font-size:1.05rem;padding-top:10px}
+.ledger .minus{color:var(--muted)}
+.ledger small{font-size:.72rem;line-height:1.4}
+
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.primary{flex:1 1 200px;padding:14px 18px;border:none;border-radius:6px;background:var(--btn);color:var(--btn-fg);font-family:var(--body);font-weight:700;font-size:1rem;cursor:pointer}
+.primary:disabled{opacity:.4;cursor:default}
+.ghost{flex:0 1 auto;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--fg);font-family:var(--body);font-size:.9rem;cursor:pointer}
+.ghost[aria-pressed="true"]{background:var(--tape);color:var(--tape-ink);border-color:var(--tape)}
+
+.result{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.grade{display:flex;align-items:center;gap:16px}
+.grade .letter{font-family:var(--display);font-size:3.4rem;line-height:1;width:72px;height:72px;flex:none;display:grid;place-items:center;border:3px solid currentColor;border-radius:50%}
+.grade .letter.S,.grade .letter.A{color:var(--good)}
+.grade .letter.C{color:var(--bad)}
+.grade p{margin:0}
+.grade .big{font-family:var(--num);font-size:1.5rem;font-weight:600}
+.grade .note{color:var(--muted);font-size:.8rem}
+.lesson{border-top:1px solid var(--line);padding-top:12px}
+.lesson h4{margin:0 0 4px;font-size:1rem}
+.lesson p{margin:0;font-size:.9rem;max-width:62ch}
+.lesson a{color:var(--fg);font-weight:700}
+
+details.info{font-size:.88rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 14px}
+details.info summary{cursor:pointer;font-weight:700}
+details.info ul{padding-left:1.2em;margin:8px 0 2px;display:flex;flex-direction:column;gap:4px}
+
+.titleblock{display:grid;gap:1px;background:var(--fg);border:2px solid var(--fg);margin-top:8px;
+  grid-template-columns:repeat(3,minmax(0,1fr)) 96px;
+  grid-template-areas:"name name name seal" "no rev date seal" "des stg tt seal"}
+.titleblock .cell{padding:6px 8px;background:var(--surface);min-width:0}
+.titleblock .cell > span{display:block;font-size:.62rem;letter-spacing:.12em;color:var(--muted)}
+.titleblock .cell b{display:block;font-family:var(--num);font-weight:600;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titleblock .cell.name b{font-family:var(--display);font-weight:400;font-size:1.05rem}
+.tb-name{grid-area:name}.tb-no{grid-area:no}.tb-rev{grid-area:rev}.tb-date{grid-area:date}.tb-des{grid-area:des}.tb-stg{grid-area:stg}.tb-tt{grid-area:tt}
+.titleblock .seal{grid-area:seal;display:flex;flex-direction:column;padding:0}
+.titleblock .seal > span{padding:6px 8px;text-align:center;border-bottom:1px solid var(--fg)}
+.titleblock .seal .stampbox{flex:1;display:flex;align-items:center;justify-content:center;padding:8px 0}
+.hanko{width:66px;height:66px;border:3px solid var(--stamp);border-radius:50%;color:var(--stamp);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);line-height:1;opacity:.9;position:relative}
+.hanko::after{content:"";position:absolute;inset:3px;border:1px solid var(--stamp);border-radius:50%}
+.hanko .k{font-family:var(--display);font-size:1.5rem}
+.hanko .v{font-family:var(--num);font-weight:600;font-size:.7rem;margin-top:3px}
+@media (max-width:420px){.titleblock{grid-template-columns:repeat(2,minmax(0,1fr)) 88px;
+  grid-template-areas:"name name seal" "no rev seal" "date des seal" "stg tt seal"}
+  .meters{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+
+.cwrap{overflow-x:auto;margin:6px 0 4px}
+table.cd{border-collapse:collapse;font-size:.8rem;width:100%}
+table.cd th,table.cd td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cd th{color:var(--muted);font-weight:700}
+table.cd small{display:block;font-weight:400;color:var(--muted);font-size:.72rem;line-height:1.4}
+table.cd td.r{text-align:right;white-space:nowrap;font-family:var(--num)}
+table.cd tr.sum td{font-weight:700;border-bottom:none}
+.ch{margin:12px 0 0;font-size:.9rem}
+.cwait{margin:8px 0 2px;color:var(--muted);font-size:.85rem}
+</style>
+
+<style>
+.guide{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.guide .pg{font-family:var(--num);font-size:.72rem;letter-spacing:.12em;color:var(--muted)}
+.guide .q{font-size:1.15rem;line-height:1.7;margin:0}
+.guide .q b{background:linear-gradient(transparent 60%, color-mix(in srgb,var(--tape) 55%, transparent) 60%)}
+.guide .say{margin:0;font-size:1.05rem}
+.guide .say.bad{color:var(--bad);font-weight:700}
+.navs{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.navs .primary{flex:1 1 220px}
+.skip{background:none;border:none;color:var(--muted);font-family:var(--body);font-size:.82rem;text-decoration:underline;cursor:pointer;padding:4px 0;align-self:flex-start}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hide{display:none!important}
+.jp{font-size:.72em;color:var(--muted);font-weight:400;white-space:nowrap}
+</style>
+
+<style>
+.tl .x{min-width:1px;background:repeating-linear-gradient(45deg,var(--hold) 0 3px,#8A6200 3px 6px);color:#1B221E}
+.tl .e{background:var(--empty);color:var(--muted)}
+.mach{grid-template-columns:44px minmax(0,1fr) auto}
+.mach .cnt{min-width:5.2em}
+.ticks{margin-left:52px;margin-right:70px}
+.days{display:flex;flex-direction:column;gap:8px}
+.dayrow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center}
+.dayrow .lab{font-size:.8rem;color:var(--muted)}
+.dayrow .choices{margin:0}
+#days .choices button{padding:6px 8px;font-size:.78rem}
+table.cd th.n{font-size:.72rem;white-space:normal;min-width:4.5em}
+table.cd td.n small{display:block}
+table.cd td.n{font-size:.76rem;padding-left:4px;padding-right:4px}
+.titleblock .cell.name b{white-space:normal}
+table.cd td:first-child,table.cd th:first-child{white-space:nowrap}
+table.cd td.n,table.cd th.n{text-align:right;white-space:nowrap;font-family:var(--num)}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="stage">Jidoka in the Toyota Production System</div>
+    <h1>The Factory with the Courage to Stop</h1>
+  </header>
+  <p class="mission">The courage to stop is the courage to call out a problem and fix its cause. Each stop costs you today, yet <b>if you stop and fix the root cause, the line stops stopping</b>.</p>
+
+  <div class="tabs hide" role="group" aria-label="Stages">
+    <button id="t1" aria-pressed="true"><small>STAGE 1</small>Keep running or stop?</button>
+    <button id="t2" aria-pressed="false"><small>STAGE 2</small>Why do we stop?</button>
+  </div>
+
+  <details class="info">
+    <summary>Rules (full assumptions)</summary>
+    <ul id="rules"></ul>
+  </details>
+
+  <section class="guide" id="guide" aria-live="polite"></section>
+
+  <div class="flow hide" id="free">
+    <div class="box" id="goal"></div>
+    <div class="box">
+      <h3>Your plan for 5 days</h3>
+      <div class="sub">Choose what to do when a problem occurs, day by day</div>
+      <div class="days" id="days" style="margin-top:10px"></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="start">Run 5 days</button>
+      <button class="ghost hide" id="fast" aria-pressed="false">Fast forward</button>
+    </div>
+    <div class="box">
+      <div class="machines" id="machines"></div>
+      <div class="ticks"><span>8:00</span><span>12:00</span><span>16:00</span></div>
+      <div class="legend" id="legend" style="margin-top:8px"></div>
+    </div>
+    <section class="result hide" id="result"></section>
+    <details class="info hide" id="money"><summary>Day-by-day breakdown</summary><div id="ledger"></div></details>
+    <div class="navs" id="stageNav"><button class="ghost" id="toS2">Next: Stage 2 (Why do we stop?) →</button></div>
+    <div class="navs hide" id="sumNav"><button class="ghost" id="showSum">See the summary</button></div>
+    <section class="guide hide" id="summary"></section>
+    <button class="skip" id="toS1">← Back to Stage 1</button>
+  </div>
+  <button class="ghost" id="restart" style="align-self:flex-start">↺ Start over</button>
+
+  <details class="info">
+    <summary>Explanation (contains hints)</summary>
+    <ul>
+      <li><b>Jidoka</b>: when a problem occurs, the machine or the person stops the line right there. The aim is to keep defects from flowing to the next process and to make problems visible.</li>
+      <li><b>Andon</b>: a way to call out a problem and get help. The operator pulls a cord or presses a button → the team leader comes → they deal with it together → the line stops if needed. Calling alone does not stop defects; the line stops and the parts are checked, so nothing bad goes out.</li>
+      <li><b>Keep running</b>: the line never stops, so it makes plenty. But the cause stays, defects become normal, and the ones that slip past inspection reach the customer.</li>
+      <li><b>Quick fix</b>: not a bad thing. It is a necessary first step to keep defects in and get the line going again. But if you stop there, the cause stays and the same problems come back every day.</li>
+      <li><b>Fix the root cause</b>: use the stop to trace why it happened. Once the cause is fixed, problems drop and so does stop time.</li>
+      <li><b>Game assumptions</b>: this is a made-up line with its problems exaggerated on purpose. The 10% defect rate, 1 in 4 missed at inspection, 10 vs. 12 minutes and "half the next day" are all illustrative numbers. The effect of a root-cause fix starts the next day (the same problem can still happen later that day). In real plants it can take days to find the root cause, and problems can come back after a fix.</li>
+      <li><b>Colors</b>: green = making good parts; yellow stripes = making defects (running, but making bad parts); red = stopped; gray = the day's order is done.</li>
+    </ul>
+  </details>
+
+  <details class="info">
+    <summary>Formulas</summary>
+    <ul>
+      <li><b>Sales</b> = good parts shipped to the order × $1.00 (the order is 400 a day; extra parts do not sell)</li>
+      <li><b>Material</b> = parts made (including defects) × $0.40</li>
+      <li><b>Shortage</b> = parts missing from the order × $2.00 (lost sales plus rush shipping and customer handling)</li>
+      <li><b>Claims</b> = defects that reach the customer × $15.00 (replacement, sorting and handling). On a day you keep running, inspection misses 1 in 4 defects (rounded down)</li>
+      <li><b>Profit</b> = sales − material − shortage − claims</li>
+      <li><b>Grade</b> S: same 5-day total as the best plan / A: 90% of it or more / B: in the black / C: in the red. The grade is based on profit only; quality losses are already inside profit as claims and wasted material.</li>
+      <li>All amounts are illustrative.</li>
+    </ul>
+  </details>
+
+  <footer class="titleblock" aria-label="Title block">
+    <div class="cell name tb-name"><span>TITLE</span><b>The Factory with the Courage to Stop</b></div>
+    <div class="cell tb-no"><span>DWG NO.</span><b>TSK-J01E</b></div>
+    <div class="cell tb-rev"><span>REV</span><b>Rev.1.00</b></div>
+    <div class="cell tb-date"><span>DATE</span><b>2026.12.17</b></div>
+    <div class="cell tb-des"><span>DESIGN</span><b>A&amp;T Works</b></div>
+    <div class="cell tb-stg"><span>SERIES</span><b>Extra</b></div>
+    <div class="cell tb-tt"><span>LINE</span><b>400 / day</b></div>
+    <div class="cell seal"><span>CHECKED</span><div class="stampbox"><div class="hanko" aria-label="Checked 1.00"><span class="k">検</span><span class="v">1.00</span></div></div></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+/*SIM-START*/
+const P={day:480,order:400,price:100,mat:40,short:200,claim:1500,stopQ:10,stopR:12,flowRate:0.10,esc:4,days:5};
+const SLOTS=Array.from({length:12},(_,i)=>15+30*i), PAT="ABACABABACAB", START={A:6,B:4,C:2};
+function events(cnt){const u={A:0,B:0,C:0},ev=[];for(let i=0;i<12;i++){const c=PAT[i];if(u[c]<cnt[c]){u[c]++;ev.push([SLOTS[i],c]);}}return ev;}
+function runDay(cnt,pol){
+  const ev=events(cnt),st=[];let made=0,good=0,bad=0,k=0,stopL=0;const occ={A:0,B:0,C:0};
+  const n=ev.length, rate=P.flowRate*n/12; // 流す日：残っている異常の数に合わせて不良が出る（12回なら10%）
+  for(let t=0;t<P.day;t++){
+    if(good>=P.order){st.push("e");continue;}
+    if(stopL>0){st.push("r");stopL--;continue;}
+    if(pol==="f"){ made++; const b=Math.floor(made*rate+1e-9); if(b>bad){bad=b;st.push("x");} else {good++;st.push("g");} continue; }
+    if(k<ev.length&&ev[k][0]<=t){const c=ev[k][1];k++;occ[c]++;made++;bad++;st.push("x");stopL=pol==="r"?P.stopR:P.stopQ;continue;}
+    made++;good++;st.push("g");
+  }
+  if(pol==="f") ev.forEach(([,c])=>occ[c]++);
+  const nev=pol==="f"?n:Object.values(occ).reduce((a,b)=>a+b,0);
+  const esc=pol==="f"?Math.floor(bad/P.esc):0,sold=Math.min(good,P.order),short=P.order-sold;
+  const sales=sold*P.price,mat=made*P.mat,sh=short*P.short,cl=esc*P.claim;
+  const next={...cnt};if(pol==="r")for(const c in next)if(occ[c])next[c]=Math.floor(next[c]/2);
+  return {st,nev,made,good,bad,esc,sold,short,sales,mat,sh,cl,profit:sales-mat-sh-cl,next,cnt:{...cnt},pol,red:st.filter(x=>x==="r").length};
+}
+function runWeek(pols){let c={...START},cum=0;return pols.map(p=>{const d=runDay(c,p);c=d.next;cum+=d.profit;d.cum=cum;return d;});}
+function bestWeek(opts){let b=null;const rec=a=>{if(a.length===P.days){const w=runWeek(a),t=w[w.length-1].cum;if(!b||t>b.total)b={total:t,pols:a.slice()};return;}for(const o of opts)rec([...a,o]);};rec([]);return b;}
+/*SIM-END*/
+const $=id=>document.getElementById(id);
+const yen=v=>(v<0?"−$":"$")+(Math.abs(v)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=v=>Math.round(v).toLocaleString("en-US");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const NAME={f:"Keep running",q:"Stop & quick fix",r:"Stop & fix root cause"};
+const OPTS={1:["f","q"],2:["f","q","r"]};
+let stage=1; const G={1:1,2:1}; const POL={1:Array(5).fill("f"),2:Array(5).fill("f")};
+const PRED={1:null,2:null};
+let W=null, D=0, T=0, timer=null, running=false, fast=false;
+
+const RULES={
+1:["The line makes 1 part a minute, 8:00–16:00 (8 hours). The order is <b>400 good parts a day</b>. Once 400 are done, the line stops for the day. No overtime.",
+   "This line has <b>12 problems a day</b>, from 3 causes (A 6 times, B 4, C 2). They happen at the same times every day.",
+   "<b>Keep running</b>: problems happen, but nobody stops or fixes anything. Defects have become normal and are left alone. <b>1 in 10 parts is defective</b>. Final inspection catches and scraps them, but <b>1 in 4 slips through</b> and reaches the customer with the good parts. The cause stays, so tomorrow is the same.",
+   "<b>Stop & quick fix</b>: pull the andon, stop, patch it up and restart. Each stop takes <b>10 minutes</b>. Only 1 defect is made, and the parts are checked, so none reaches the customer. The cause stays, so the same problems happen tomorrow.",
+   "Price $1.00 a part · material $0.40 (defects too) · each part missing from the order costs $2.00 · each defect that reaches the customer costs $15.00 (replacement and handling). The line is made up and exaggerated on purpose; all amounts are illustrative."],
+2:["The line, the order and the problems are the same as in Stage 1.",
+   "<b>Stop & fix root cause</b>: stop and trace why it happened. Each stop takes <b>12 minutes</b> (longer than a quick fix). 1 defect. A cause you fixed happens <b>half as often from the next day</b> (6 → 3 → 1 → 0). We assume the root cause is found and a working fix is put in when you stop (a game assumption). Later the same day, the same problem can still happen.",
+   "If you mix approaches across days: problems reduced by root-cause fixes stay reduced on later days, even if you keep running. On a day you keep running, the defect rate follows the problems left (10% with 12, 5% with 6).",
+   "Money rules are the same as in Stage 1."]};
+const LEG=`<span><i style="background:var(--run)"></i>Making good parts</span><span><i style="background:repeating-linear-gradient(45deg,var(--hold) 0 3px,#8A6200 3px 6px)"></i>Making defects</span><span><i style="background:var(--down)"></i>Stopped</span><span><i style="background:var(--empty);border:1px solid var(--line)"></i>Order done</span>`;
+
+function barW(){ const w=document.querySelector(".wrap"); return Math.max(160,(w?w.clientWidth:560)-120-36); }
+function bar(st,t){
+  const seg=[];
+  for(let k=0;k<t;k++){ if(seg.length&&seg[seg.length-1][0]===st[k]) seg[seg.length-1][1]++; else seg.push([st[k],1]); }
+  const lab=(k,l)=>{ const px=l/P.day*barW(); const c={g:["running","run"],x:[],r:["stop"],e:["done"]}[k]; for(const s of c){ if(px>=s.length*7.5+10) return s; } return ""; };
+  return `<div class="tl">${seg.map(([k,l])=>`<span class="${k}" style="width:${l/P.day*100}%">${lab(k,l)}</span>`).join("")}</div>`;
+}
+function weekHTML(w,d,t){
+  return w.map((x,i)=>{ const tt=i<d?P.day:i===d?t:0;
+    return `<div class="mach"><span class="lab">Day ${i+1}</span>${bar(x.st,tt)}<span class="cnt">${tt?`${x.bad} bad`:""}</span></div>`; }).join("");
+}
+const ticks=`<div class="ticks"><span>8:00</span><span>12:00</span><span>16:00</span></div>`;
+function animWeek(w,onFrame,onEnd){
+  clearInterval(timer); D=0; T=0; running=true; lock();
+  timer=setInterval(()=>{ T+=fast?40:10; if(T>=P.day){ if(D<w.length-1){D++;T=0;} else {T=P.day; clearInterval(timer); timer=null; running=false; lock(); onFrame(); onEnd(); return;} } onFrame(); }, reduce?15:30);
+}
+function lock(){ $("t1").disabled=running; $("t2").disabled=running; }
+function table(rows){
+  const hd=`<tr><th></th>${rows.map(([l])=>`<th class="n">${l}</th>`).join("")}</tr>`;
+  const body=[0,1,2,3,4].map(i=>`<tr><td>Day ${i+1}</td>${rows.map(([,w])=>`<td class="n">${yen(w[i].profit)}<small>(${yen(w[i].cum).replace("$","")})</small></td>`).join("")}</tr>`).join("");
+  return `<p class="sub" style="margin:8px 0 0">Profit per day (running total in brackets)</p><div class="cwrap"><table class="cd"><thead>${hd}</thead><tbody>${body}<tr class="sum"><td>Total</td>${rows.map(([,w])=>`<td class="n">${yen(w[4].cum)}</td>`).join("")}</tr></tbody></table></div>`;
+}
+function countTable(rows){
+  const hd=`<tr><th></th>${rows.map(([l])=>`<th class="n">${l}</th>`).join("")}</tr>`;
+  return `<p class="sub" style="margin:8px 0 0">Numbers are problems / defects / defects that reached the customer</p><div class="cwrap"><table class="cd"><thead>${hd}</thead><tbody>${[0,1,2,3,4].map(i=>`<tr><td>Day ${i+1}</td>${rows.map(([,w])=>`<td class="n">${w[i].nev}/${w[i].bad}/${w[i].esc}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function calcHTML(rows){
+  const n=v=>num(v);
+  return `<details class="info"><summary>Formulas with the numbers</summary>${rows.map(([l,w])=>`<p class="ch"><b>${l}</b></p><div class="cwrap"><table class="cd"><tbody>${w.map((d,i)=>`<tr><td>Day ${i+1}</td><td>Sales ${n(d.sold)} × $1.00 − material ${n(d.made)} × $0.40 − shortage ${n(d.short)} × $2.00 − claims ${n(d.esc)} × $15.00<br>= ${yen(d.sales)} − ${yen(d.mat)} − ${yen(d.sh)} − ${yen(d.cl)} = <b>${yen(d.profit)}</b><small>${d.nev} problems · ${d.bad} defects (${d.pol==="f"?`kept running: 1 in 4 slips through = ${d.esc} reached the customer`:`stopped ${d.pol==="r"?"12":"10"} min × ${d.nev}; parts were checked, so none reached the customer`})</small></td></tr>`).join("")}<tr class="sum"><td>Total</td><td>${w.map(d=>yen(d.profit)).join(" + ")} = ${yen(w[4].cum)}</td></tr></tbody></table></div>`).join("")}</details>`;
+}
+const wk=p=>runWeek(Array(5).fill(p));
+function predBox(q,opts){
+  return `<p class="say"><b>Make a guess:</b> ${q}</p><div class="navs">${opts.map((o,i)=>`<button class="primary" data-p="${i}">${o}</button>`).join("")}</div>`;
+}
+
+/* ---------- guided pages ---------- */
+function guide(){
+  const g=$("guide"), p=G[stage];
+  $("free").classList.add("hide"); g.classList.remove("hide");
+  const bindPred=(st,next)=>g.querySelectorAll("button[data-p]").forEach(b=>b.onclick=()=>{PRED[st]=+b.dataset.p; G[st]=next; guide();});
+  if(stage===1){
+    if(p===1){
+      g.innerHTML=`<div class="pg">STAGE 1 · 1 / 3</div>
+        <p class="q">You lead a production line.<br>The order is <b>400</b> parts a day.<br>This line has <b>12 problems</b> a day.<br>Right now nobody stops, and <b>1 in 10 parts is defective</b>. Everyone is used to it.</p>
+        ${predBox("If you stop the line whenever a problem occurs, what happens to 5-day profit?",["It goes down","It goes up"])}
+        <button class="skip" id="gskip">Skip the walkthrough and play freely</button>`;
+      bindPred(1,2); $("gskip").onclick=()=>{G[1]=0;freeMode();};
+    } else if(p===2){
+      const w=wk("f");
+      const draw=()=>{ const fin=!running;
+        g.innerHTML=`<div class="pg">STAGE 1 · 2 / 3 · 5 days of "Keep running"</div>
+          <div class="machines">${weekHTML(w,D,T)}</div>${ticks}<div class="legend">${LEG}</div>
+          ${fin?`<div class="mini"><div class="meter bad"><div class="k">Defects (daily)</div><div class="v">44</div><div class="f">${w[0].esc} reach the customer</div></div><div class="meter"><div class="k">Time stopped</div><div class="v">0 min</div></div><div class="meter"><div class="k">5-day profit</div><div class="v" style="font-size:1.1rem">${yen(w[4].cum)}</div></div></div>
+          <p class="say">The line never stops and the order is met. But 44 defects are scrapped every day, 11 reach the customer, and replacing them costs money. The cause stays, so every day is the same.</p>
+          <div class="navs"><button class="primary" id="gnext">Try 5 days of "Stop & quick fix"</button></div>`:""}`;
+        if(fin) $("gnext").onclick=()=>{G[1]=3;guide();};
+      };
+      fast=false; animWeek(w,draw,draw); draw();
+    } else {
+      const wf=wk("f"), wq=wk("q");
+      const draw=()=>{ const fin=!running;
+        g.innerHTML=`<div class="pg">STAGE 1 · 3 / 3 · 5 days of "Stop & quick fix"</div>
+          <div class="machines">${weekHTML(wq,D,T)}</div>${ticks}
+          ${fin?`${countTable([["Keep running",wf],["Quick fix",wq]])}${table([["Keep running",wf],["Quick fix",wq]])}${calcHTML([["Keep running",wf],["Stop & quick fix",wq]])}
+          <p class="say">${PRED[1]===null?"":PRED[1]===1?`<b style="color:var(--good)">You guessed right: it went up.</b> `:`<b>Not what you guessed: it went up.</b> `}Stopping costs 120 minutes a day and leaves you 52 parts short. Even so, no defects get out, and 5-day profit is ${yen(wq[4].cum-wf[4].cum)} higher.</p>
+          <p class="say"><b>You call it out, stop and check the parts, so in this game no defect gets out.</b> A quick fix is a necessary first step to keep defects in and get the line back.</p>
+          <p class="say">But there are still 12 problems every day. The cost of stopping never goes away.</p>
+          <div class="navs"><button class="primary" id="gto2">Stage 2: Why do we stop? →</button><button class="ghost" id="gnext">Play freely</button></div>`:""}`;
+        if(fin){ $("gnext").onclick=()=>{G[1]=0;freeMode();}; $("gto2").onclick=()=>{G[1]=0;goStage(2);}; }
+      };
+      fast=false; animWeek(wq,draw,draw); draw();
+    }
+  } else {
+    if(p===1){
+      g.innerHTML=`<div class="pg">STAGE 2 · 1 / 3</div>
+        <p class="q">With stop & quick fix, no defects get out anymore.<br>But each time, the team just <b>patches it up</b> and restarts.</p>
+        ${predBox("If you keep doing quick fixes, will the number of problems go down?",["Yes, it will","No, it won't"])}
+        <button class="skip" id="gskip">Skip the walkthrough and play freely</button>
+        <button class="skip" id="gs1">← Back to Stage 1</button>`;
+      bindPred(2,2); $("gskip").onclick=()=>{G[2]=0;freeMode();}; $("gs1").onclick=()=>goStage(1);
+    } else if(p===2){
+      const wq=wk("q");
+      g.innerHTML=`<div class="pg">STAGE 2 · 2 / 3 · Quick fixes, day after day</div>
+        ${countTable([["Stop & quick fix",wq]])}
+        <p class="say">${PRED[2]===1?`<b style="color:var(--good)">You guessed right: they don't.</b> `:`<b>Not what you guessed: they don't.</b> `}The causes are still there, so there are 12 problems every day. 10 minutes per stop, 120 minutes stopped every day.</p>
+        <p class="say">So what if you used each stop <b>to trace why it happened</b>? Searching for the cause makes each stop 12 minutes.</p>
+        <div class="navs"><button class="primary" id="gnext">Try 5 days of "Stop & fix root cause"</button></div>`;
+      $("gnext").onclick=()=>{G[2]=3;guide();};
+    } else {
+      const wf=wk("f"), wq=wk("q"), wr=wk("r");
+      const draw=()=>{ const fin=!running;
+        g.innerHTML=`<div class="pg">STAGE 2 · 3 / 3 · 5 days of "Stop & fix root cause"</div>
+          <div class="machines">${weekHTML(wr,D,T)}</div>${ticks}
+          ${fin?`${countTable([["Keep running",wf],["Quick fix",wq],["Root cause",wr]])}${table([["Keep running",wf],["Quick fix",wq],["Root cause",wr]])}${calcHTML([["Keep running",wf],["Stop & quick fix",wq],["Stop & fix root cause",wr]])}
+          <p class="say">On day 1 the line stops the longest and you lose the most. But problems drop 12 → 6 → 2 → 0, the running total passes "keep running" on day 2, and over 5 days it earns the most.</p>
+          <p class="say"><b>We stop to fix the cause. If you stop and fix the root cause, the line stops stopping.</b> Stopping alone, or quick fixes alone, do not reduce problems.</p>
+          <div class="navs"><button class="primary" id="gnext">Play freely</button></div>`:""}`;
+        if(fin) $("gnext").onclick=()=>{G[2]=0;freeMode();};
+      };
+      fast=false; animWeek(wr,draw,draw); draw();
+    }
+  }
+}
+
+/* ---------- free play ---------- */
+const FOUND={1:false,2:false}; let SUMSHOWN=false;
+function goalUI(){
+  const ok=t=>`<span style="color:var(--good);font-weight:700">✓ ${t}</span>`, no=t=>`<span class="sub">□ ${t}</span>`;
+  $("goal").innerHTML=`<h3>Goal</h3><p style="margin:4px 0 0">Find the plan with the highest 5-day profit. You can change the approach day by day.</p><p style="margin:6px 0 0">${FOUND[stage]?ok("You found the best plan"):no("Not yet")}</p>`;
+  $("toS2").className=FOUND[1]?"primary":"ghost"; $("showSum").className=FOUND[2]?"primary":"ghost";
+}
+function daysUI(){
+  $("days").innerHTML=POL[stage].map((p,i)=>`<div class="dayrow"><span class="lab">Day ${i+1}</span><div class="choices">${OPTS[stage].map(o=>`<button data-d="${i}" data-o="${o}" aria-pressed="${p===o}" ${running?"disabled":""}>${NAME[o]}</button>`).join("")}</div></div>`).join("")
+   +`<div class="choices"><span class="sub" style="align-self:center">All days:</span>${OPTS[stage].map(o=>`<button data-all="${o}" ${running?"disabled":""}>All "${NAME[o]}"</button>`).join("")}</div>`;
+  $("days").querySelectorAll("button").forEach(b=>b.onclick=()=>{ if(b.dataset.all) POL[stage]=Array(5).fill(b.dataset.all); else POL[stage][+b.dataset.d]=b.dataset.o; daysUI(); idleFree(); });
+}
+function showSummary(done){
+  const el=$("summary"); el.classList.remove("hide");
+  el.innerHTML=`<div class="pg">Summary</div>
+    ${done?`<p class="say" style="color:var(--good);font-weight:700">You found the most profitable plan.</p>`:""}
+    <ul style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px">
+      <li><b>Keep running</b>: the line never stops that day. But defects become normal, and some get out.</li>
+      <li><b>Stop & quick fix</b>: no defects get out. A necessary first step. But the cause stays, and the cost of stopping continues every day.</li>
+      <li><b>Stop & fix root cause</b>: you lose the most at first. But problems drop, and <b>if you stop and fix the root cause, the line stops stopping</b>.</li>
+    </ul>
+    <p class="say">Toyota's jidoka means calling out a problem and stopping the line. Stopping is not the goal; finding the problem and removing its cause is.</p>
+    <p class="say"><b>In your workplace, when a problem occurs, who calls it out, how, and who responds?</b></p>`;
+  el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+}
+function freeMode(){
+  $("guide").classList.add("hide"); $("free").classList.remove("hide");
+  $("stageNav").classList.toggle("hide",stage!==1); $("toS1").classList.toggle("hide",stage!==2);
+  $("sumNav").classList.toggle("hide",stage!==2); if(stage!==2) $("summary").classList.add("hide");
+  $("legend").innerHTML=LEG; goalUI(); daysUI(); syncFree(); idleFree();
+}
+function goStage(n){ stage=n; show(); document.querySelector(".wrap").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"}); }
+function syncFree(){
+  $("start").disabled=running; $("start").textContent=running?"Running…":"Run 5 days";
+  $("fast").classList.toggle("hide",!running); [$("toS2"),$("toS1")].forEach(b=>b.disabled=running);
+}
+function idleFree(){
+  if(running) return; W=runWeek(POL[stage]); D=0; T=0;
+  $("machines").innerHTML=weekHTML(W,0,0); ["result","money"].forEach(id=>$(id).classList.add("hide"));
+}
+function startFree(){
+  W=runWeek(POL[stage]); fast=false; $("fast").setAttribute("aria-pressed","false");
+  ["result","money"].forEach(id=>$(id).classList.add("hide"));
+  animWeek(W,()=>{$("machines").innerHTML=weekHTML(W,D,T); syncFree();},finishFree); daysUI(); syncFree();
+}
+function finishFree(){
+  daysUI(); syncFree();
+  const tot=W[4].cum, b=bestWeek(OPTS[stage]);
+  const g=tot>=b.total?"S":tot>=b.total*0.9?"A":tot>=0?"B":"C";
+  const pols=POL[stage], nf=pols.filter(x=>x==="f").length;
+  let msg;
+  if(g==="S") msg=stage===1?`Quick fixes every day earn the most here, because no defects get out. But problems don't go down. See what comes next in Stage 2.`:`The most profitable plan. The earlier you fix root causes, the sooner the problems disappear. Once they are gone, every choice gives the same result.`;
+  else if(nf===5) msg=`The line never stopped and met the order. But defects stayed normal and kept getting out.`;
+  else if(!pols.includes("r")) msg=stage===1?`On days you kept running, defects got out and cost a lot. On days you stopped, you only paid for the stop time.`:`Stopping with quick fixes alone does not reduce problems. The cost of stopping continues every day.`;
+  else { const first=pols.indexOf("r"); msg=first>0?`You started fixing root causes on day ${first+1}, so problems stayed longer. The earlier, the better.`:`After fixing root causes, keeping running or quick fixes on a later day leave that day's problems unfixed.`; }
+  const r=$("result"); r.classList.remove("hide");
+  r.innerHTML=`<div class="grade"><div class="letter ${g}">${g}</div><div><p>5-day profit</p><p class="big">${yen(tot)}</p><p class="note">${g==="S"?"<b style=\"color:var(--good)\">This is the most profitable plan</b>":`Best possible total: ${yen(b.total)}`}</p></div></div>
+    <div class="mini"><div class="meter"><div class="k">Problems per day</div><div class="v" style="font-size:.85rem;word-break:break-all">${W.map(d=>d.nev).join("→")}</div></div><div class="meter ${W.some(d=>d.esc)?"bad":""}"><div class="k">Defects / reached customer</div><div class="v" style="font-size:1rem">${W.reduce((a,d)=>a+d.bad,0)} / ${W.reduce((a,d)=>a+d.esc,0)}</div></div><div class="meter ${W.some(d=>d.short)?"bad":""}"><div class="k">Parts short</div><div class="v">${W.reduce((a,d)=>a+d.short,0)}</div></div></div>
+    <div class="lesson"><p>${msg}</p><p class="sub" style="margin-top:6px">The grade is based on profit only. Quality losses are already inside profit as claims and wasted material.</p></div>
+    <div class="lesson trainers"><h4>Using it in a class or workshop?</h4><p>More games are at <a href="/#games">Mendomi Lab</a>.</p><p style="margin-top:6px">Want it adapted to your own plant or course, or just want to talk it through? <a href="/consult/" target="_blank" rel="noopener">Get in touch (the first reply is free) →</a></p></div>`;
+  $("ledger").innerHTML=`<div class="cwrap"><table class="cd"><thead><tr><th></th><th>Approach</th><th class="n">Problems</th><th class="n">Defects</th><th class="n">Reached</th><th class="n">Short</th><th class="n">Profit</th><th class="n">Total</th></tr></thead><tbody>${W.map((d,i)=>`<tr><td>Day ${i+1}</td><td>${NAME[d.pol]}</td><td class="n">${d.nev}</td><td class="n">${d.bad}</td><td class="n">${d.esc}</td><td class="n">${d.short}</td><td class="n">${yen(d.profit)}</td><td class="n">${yen(d.cum)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="sub">Profit = sales (good parts × $1.00) − material (parts made × $0.40) − shortage (missing parts × $2.00) − claims (defects that reached the customer × $15.00)</p>`+calcHTML([["Your plan",W]]);
+  if(g==="S") FOUND[stage]=true;
+  goalUI();
+  if(stage===2&&FOUND[2]&&!SUMSHOWN){ SUMSHOWN=true; showSummary(true); }
+  $("money").classList.remove("hide");
+  r.scrollIntoView({behavior:reduce?"auto":"smooth",block:"nearest"});
+}
+
+/* ---------- common ---------- */
+function show(){
+  $("t1").setAttribute("aria-pressed",String(stage===1)); $("t2").setAttribute("aria-pressed",String(stage===2));
+  $("rules").innerHTML=RULES[stage].map(x=>`<li>${x}</li>`).join("");
+  clearInterval(timer); timer=null; running=false; lock();
+  if(G[stage]) guide(); else freeMode();
+}
+$("t1").onclick=()=>{stage=1; show();};
+$("t2").onclick=()=>{stage=2; show();};
+$("start").onclick=startFree;
+$("fast").onclick=()=>{fast=!fast; $("fast").setAttribute("aria-pressed",String(fast));};
+$("toS2").onclick=()=>goStage(2);
+$("showSum").onclick=()=>showSummary(FOUND[2]);
+$("toS1").onclick=()=>goStage(1);
+$("restart").onclick=()=>{clearInterval(timer); timer=null; running=false; stage=1; G[1]=1; G[2]=1; PRED[1]=PRED[2]=null; POL[1]=Array(5).fill("f"); POL[2]=Array(5).fill("f"); $("summary").classList.add("hide"); show(); document.querySelector(".wrap").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});};
+show();
+})();
+</script>
+
+<script src="/assets/play-track.js" defer></script>
+</body>
+</html>
