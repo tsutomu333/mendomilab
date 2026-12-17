@@ -85,6 +85,8 @@ details.info summary{cursor:pointer;font-weight:700}
 details.info ul{padding-left:1.2em;margin:8px 0 2px;display:flex;flex-direction:column;gap:4px}
 .hide{display:none!important}
 .free{margin:0;padding:8px 12px;border:2px dashed var(--tape);border-radius:6px;font-weight:700;font-size:.9rem}
+.trial{display:inline-block;margin-left:.5em;padding:2px 8px;border:2px solid var(--tape);border-radius:4px;font-family:var(--sans,inherit);font-size:.8rem;vertical-align:middle;letter-spacing:.05em}
+.fb p{margin:0 0 6px}
 .train{font-size:.88rem;margin:0}
 .train a{color:var(--fg);font-weight:700}
 .titleblock{display:grid;gap:1px;background:var(--fg);border:2px solid var(--fg);margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr)) 96px;grid-template-areas:"name name name seal" "no rev date seal" "des stg tt seal"}
@@ -107,11 +109,11 @@ details.info ul{padding-left:1.2em;margin:8px 0 2px;display:flex;flex-direction:
 <div class="wrap">
   <header>
     <div class="stage">The Toyota floor stance</div>
-    <h1>The Leader Who Moves People</h1>
+    <h1>The Leader Who Moves People<span class="trial">TRIAL</span></h1>
   </header>
   <p class="mission">Toyota's strength on the floor is less about methods and rules than about stance. From the words you say to your team, this check shows <b>whether you are a leader who moves people</b>.</p>
 
-  <p class="free">Free until January 31, 2027, for the first 1,000 people</p>
+  <p class="free">This is a trial version. Free until January 31, 2027, for the first 1,000 people. I would love to hear what you think.</p>
   <section id="intro" class="box">
     <h3>How it works</h3>
     <ol class="steps">
@@ -145,6 +147,7 @@ details.info ul{padding-left:1.2em;margin:8px 0 2px;display:flex;flex-direction:
     <div class="lesson"><h4>Score and evidence by measure</h4><div id="axes"></div></div>
     <div class="lesson hide" id="penbox"><h4 id="penh">Deductions</h4><div id="pens"></div></div>
     <div class="lesson"><h4 id="rwlabel">A better way to say it</h4><p class="orig" id="rworig"></p><p class="better" id="rwbetter"></p></div>
+    <div class="lesson fb"><h4>Tell me what you think</h4><p>This is still a trial version. "My score was lower than I expected" or "This scene doesn't fit my workplace": even one line helps.</p><p><a href="mailto:takagi.tsutomu.works@gmail.com?subject=Feedback%20on%20The%20Leader%20Who%20Moves%20People">Send feedback by email →</a></p></div>
     <div class="actions"><button class="ghost" id="again">↺ Try again</button></div>
   </section>
 

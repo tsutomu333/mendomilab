@@ -85,6 +85,8 @@ details.info summary{cursor:pointer;font-weight:700}
 details.info ul{padding-left:1.2em;margin:8px 0 2px;display:flex;flex-direction:column;gap:4px}
 .hide{display:none!important}
 .free{margin:0;padding:8px 12px;border:2px dashed var(--tape);border-radius:6px;font-weight:700;font-size:.9rem}
+.trial{display:inline-block;margin-left:.5em;padding:2px 8px;border:2px solid var(--tape);border-radius:4px;font-family:var(--sans,inherit);font-size:.8rem;vertical-align:middle;letter-spacing:.05em}
+.fb p{margin:0 0 6px}
 .train{font-size:.88rem;margin:0}
 .train a{color:var(--fg);font-weight:700}
 .titleblock{display:grid;gap:1px;background:var(--fg);border:2px solid var(--fg);margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr)) 96px;grid-template-areas:"name name name seal" "no rev date seal" "des stg tt seal"}
@@ -107,11 +109,11 @@ details.info ul{padding-left:1.2em;margin:8px 0 2px;display:flex;flex-direction:
 <div class="wrap">
   <header>
     <div class="stage">トヨタの現場の構え</div>
-    <h1>人を動かすリーダー診断</h1>
+    <h1>人を動かすリーダー診断<span class="trial">試用版</span></h1>
   </header>
   <p class="mission">トヨタの現場の強さは 手順やルールより「構え」にある。部下にかける言葉で <b>人のやる気を動かせるリーダーか</b> を診断する。</p>
 
-  <p class="free">2027年1月31日まで 先着1,000人 無料</p>
+  <p class="free">いまは試用版です。2027年1月31日まで 先着1,000人 無料。使ってみた感想を聞かせてください。</p>
   <section id="intro" class="box">
     <h3>やり方</h3>
     <ol class="steps">
@@ -145,6 +147,7 @@ details.info ul{padding-left:1.2em;margin:8px 0 2px;display:flex;flex-direction:
     <div class="lesson"><h4>物差しごとの点と根拠</h4><div id="axes"></div></div>
     <div class="lesson hide" id="penbox"><h4 id="penh">減点</h4><div id="pens"></div></div>
     <div class="lesson"><h4 id="rwlabel">こう言えばもっとよかった</h4><p class="orig" id="rworig"></p><p class="better" id="rwbetter"></p></div>
+    <div class="lesson fb"><h4>感想を聞かせてください</h4><p>まだ試用版です。「点数が思ったより低かった」「この場面はちがう」など ひとことでもうれしいです。</p><p><a href="mailto:takagi.tsutomu.works@gmail.com?subject=%E3%83%AA%E3%83%BC%E3%83%80%E3%83%BC%E8%A8%BA%E6%96%AD%E3%81%AE%E6%84%9F%E6%83%B3">メールで感想を送る →</a></p></div>
     <div class="actions"><button class="ghost" id="again">↺ もう一度やる</button></div>
   </section>
 
@@ -167,7 +170,7 @@ details.info ul{padding-left:1.2em;margin:8px 0 2px;display:flex;flex-direction:
   <p class="train">研修で何人にも受けてもらいたいときや 苦手な場面をAI相手に練習したいときのために 有料版を準備しています。<a href="../../consult/">相談する →</a></p>
 
   <footer class="titleblock" aria-label="表題欄">
-    <div class="cell name tb-name"><span>名称</span><b>人を動かすリーダー診断</b></div>
+    <div class="cell name tb-name"><span>名称</span><b>人を動かすリーダー診断（試用版）</b></div>
     <div class="cell tb-no"><span>図番</span><b>TSK-S01</b></div>
     <div class="cell tb-rev"><span>改訂</span><b>Rev.1.00</b></div>
     <div class="cell tb-date"><span>日付</span><b>2026.12.17</b></div>
