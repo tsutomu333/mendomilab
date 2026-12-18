@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<script>/* ?notrack=1 once = this browser is not counted (owner's own visits). ?notrack=0 undoes it */window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SGX5EJT1CN');(function(){var off=false;try{if(/[?&]notrack=1/.test(location.search))localStorage.setItem('notrack','1');if(/[?&]notrack=0/.test(location.search))localStorage.removeItem('notrack');off=localStorage.getItem('notrack')==='1';}catch(e){}if(!off){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-SGX5EJT1CN';document.head.appendChild(s);}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>練習チャット（試作）｜人を動かすリーダー診断｜Mendomi Lab</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=IBM+Plex+Mono:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#E8ECE6; --surface:#F8F9F6; --fg:#1B221E; --muted:#58645D; --line:#C7CEC6;
+  --tape:#E6AE0B; --tape-ink:#1B221E; --good:#2C8253; --bad:#C2412D; --btn:#1B221E; --btn-fg:#F8F9F6; --stamp:#C8322A;
+  --display:"Dela Gothic One","Hiragino Sans","Yu Gothic",sans-serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  --num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#111613; --surface:#1A201C; --fg:#E6ECE7; --muted:#97A39C; --line:#2D3731;
+  --tape:#E6AE0B; --tape-ink:#151515; --good:#52B381; --bad:#E3634C; --btn:#E6AE0B; --btn-fg:#151515; --stamp:#E8604F; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:560px;margin:0 auto;padding-block:24px 48px;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--display);font-weight:400;font-size:2rem;line-height:1.2;margin:0;text-wrap:balance}
+.stage{font-family:var(--num);font-size:.75rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.mission{margin:0}
+.mission b{background:linear-gradient(transparent 60%, color-mix(in srgb,var(--tape) 55%, transparent) 60%)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.box h3{margin:0 0 6px;font-size:1.05rem;font-weight:700}
+.sub{font-size:.8rem;color:var(--muted)}
+.steps{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+.pbar{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.pbar .no{font-family:var(--num);font-weight:600;font-size:1.1rem;font-variant-numeric:tabular-nums}
+.pbar .track{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.pbar .track i{display:block;height:100%;width:0;background:var(--tape);transition:width .3s}
+.scene{margin:0}
+.say{margin:10px 0;padding:10px 14px;border-left:6px solid var(--tape);background:color-mix(in srgb,var(--tape) 12%, var(--surface));font-weight:700}
+.ask{margin:0;font-weight:700}
+textarea{width:100%;min-height:140px;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6;resize:vertical}
+textarea:focus{outline:3px solid var(--tape);outline-offset:1px}
+.hint{font-size:.75rem;color:var(--muted);margin-top:4px}
+.err{color:var(--bad);font-size:.85rem;min-height:1.4em}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.primary{flex:1 1 200px;padding:14px 18px;border:none;border-radius:6px;background:var(--btn);color:var(--btn-fg);font-family:var(--body);font-weight:700;font-size:1rem;cursor:pointer}
+.ghost{flex:0 1 auto;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--fg);font-family:var(--body);font-size:.9rem;cursor:pointer}
+button:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+.wait{text-align:center;padding:28px 16px}
+.wait .dots{font-family:var(--num);font-size:1.4rem;letter-spacing:.3em;color:var(--tape)}
+.result{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.grade{display:flex;align-items:center;gap:16px}
+.grade .letter{font-family:var(--display);font-size:3.4rem;line-height:1;width:72px;height:72px;flex:none;display:grid;place-items:center;border:3px solid currentColor;border-radius:50%}
+.grade .letter.S,.grade .letter.A{color:var(--good)}
+.grade .letter.B{color:var(--tape)}
+.grade .letter.C{color:var(--bad)}
+.grade p{margin:0}
+.grade .big{font-family:var(--num);font-size:1.6rem;font-weight:600;font-variant-numeric:tabular-nums}
+.grade .big small{font-size:.9rem;color:var(--muted)}
+.grade .note{color:var(--muted);font-size:.8rem}
+.habit{margin:0;font-weight:700}
+.radar{display:flex;justify-content:center}
+.radar svg{width:100%;max-width:340px;height:auto}
+.lesson{border-top:1px solid var(--line);padding-top:12px}
+.lesson h4{margin:0 0 6px;font-size:1rem}
+.axis{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.axis:last-child{border-bottom:none}
+.axis .n{font-weight:700}
+.axis .p{font-family:var(--num);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.axis .p.zero,.axis .p.minus{color:var(--bad)}
+.axis .q{grid-column:1/-1;font-size:.82rem;color:var(--muted)}
+.better{margin:6px 0 0;padding:10px 14px;border-left:6px solid var(--good);background:color-mix(in srgb,var(--good) 10%, var(--surface));font-weight:700}
+.orig{font-size:.82rem;color:var(--muted);margin:0}
+details.info{font-size:.88rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 14px}
+details.info summary{cursor:pointer;font-weight:700}
+details.info ul{padding-left:1.2em;margin:8px 0 2px;display:flex;flex-direction:column;gap:4px}
+.hide{display:none!important}
+.free{margin:0;padding:8px 12px;border:2px dashed var(--tape);border-radius:6px;font-weight:700;font-size:.9rem}
+.trial{display:inline-block;margin-left:.5em;padding:2px 8px;border:2px solid var(--tape);border-radius:4px;font-family:var(--sans,inherit);font-size:.8rem;vertical-align:middle;letter-spacing:.05em}
+.fb p{margin:0 0 6px}
+.train{font-size:.88rem;margin:0}
+.train a{color:var(--fg);font-weight:700}
+.titleblock{display:grid;gap:1px;background:var(--fg);border:2px solid var(--fg);margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr)) 96px;grid-template-areas:"name name name seal" "no rev date seal" "des stg tt seal"}
+.titleblock .cell{padding:6px 8px;background:var(--surface);min-width:0}
+.titleblock .cell > span{display:block;font-size:.62rem;letter-spacing:.12em;color:var(--muted)}
+.titleblock .cell b{display:block;font-family:var(--num);font-weight:600;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titleblock .cell.name b{font-family:var(--display);font-weight:400;font-size:1.05rem}
+.tb-name{grid-area:name}.tb-no{grid-area:no}.tb-rev{grid-area:rev}.tb-date{grid-area:date}.tb-des{grid-area:des}.tb-stg{grid-area:stg}.tb-tt{grid-area:tt}
+.titleblock .seal{grid-area:seal;display:flex;flex-direction:column;padding:0}
+.titleblock .seal > span{padding:6px 8px;text-align:center;border-bottom:1px solid var(--fg)}
+.titleblock .seal .stampbox{flex:1;display:flex;align-items:center;justify-content:center;padding:8px 0}
+.hanko{width:66px;height:66px;border:3px solid var(--stamp);border-radius:50%;color:var(--stamp);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);line-height:1;opacity:.9;position:relative}
+.hanko::after{content:"";position:absolute;inset:3px;border:1px solid var(--stamp);border-radius:50%}
+.hanko .k{font-family:var(--display);font-size:1.5rem}
+.hanko .v{font-family:var(--num);font-weight:600;font-size:.7rem;margin-top:3px}
+@media (max-width:420px){.titleblock{grid-template-columns:repeat(2,minmax(0,1fr)) 88px;grid-template-areas:"name name seal" "no rev seal" "date des seal" "stg tt seal"}}
+
+.meter{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;position:sticky;top:0;z-index:2}
+.meter .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.meter .lbl{font-weight:700}
+.meter .num{font-family:var(--num);font-weight:600;font-size:1.4rem;font-variant-numeric:tabular-nums}
+.meter .num small{font-size:.8rem;color:var(--muted)}
+.meter .track{position:relative;height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin-top:6px}
+.meter .track i{display:block;height:100%;width:0;background:var(--tape);transition:width .6s}
+.meter .goal{position:absolute;left:80%;top:0;bottom:0;border-left:2px dashed var(--fg)}
+.meter .sub{display:flex;justify-content:space-between;margin-top:4px}
+.delta{font-family:var(--num);font-weight:600}
+.delta.up{color:var(--good)}.delta.down{color:var(--bad)}
+.chat{display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 14px;border-radius:12px;line-height:1.6}
+.msg.them{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--tape);border-radius:6px 12px 12px 6px}
+.msg.me{align-self:flex-end;background:var(--btn);color:var(--btn-fg);border-radius:12px 6px 6px 12px}
+.msg .who{display:block;font-size:.72rem;opacity:.75;margin-bottom:2px}
+.msg .dl{display:block;font-family:var(--num);font-size:.75rem;margin-top:4px}
+textarea.say-in{min-height:90px}
+.picks{display:flex;flex-direction:column;gap:8px}
+.pick{text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);font-family:var(--body);font-size:.95rem;cursor:pointer}
+.pick b{display:block}
+.trace{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;font-size:.88rem}
+.trace .why{color:var(--muted)}
+.typing{color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="stage">人を動かすリーダー診断</div>
+    <h1>練習チャット<span class="trial">試作</span></h1>
+  </header>
+  <p class="mission">診断でいちばん点が低かった場面を AIの相手と何回か話して練習する。<b>相手の気持ちのメーターを80まで上げられたら</b> 成功。</p>
+
+  <section id="locked" class="box hide"><p style="margin:0">いまは試作中です。研修での利用は<a href="../../../consult/">相談ページ</a>からどうぞ。</p></section>
+
+  <section id="pick" class="hide" style="display:flex;flex-direction:column;gap:10px">
+    <div class="box"><h3>練習する場面を選ぶ</h3><p class="sub" style="margin:0">ふだんは診断の結果から いちばん点が低かった場面が選ばれます。</p></div>
+    <div class="picks" id="picks"></div>
+  </section>
+
+  <section id="talk" class="hide" style="display:flex;flex-direction:column;gap:14px">
+    <div class="box"><p class="scene" id="scene" style="margin:0"></p></div>
+    <div class="meter" aria-live="polite">
+      <div class="row"><span class="lbl" id="mname">相手の気持ち</span><span class="num"><span id="mnum">30</span><small> / 100</small></span></div>
+      <div class="track"><i id="mfill"></i><span class="goal" title="80で成功"></span></div>
+      <div class="sub"><span class="sub" id="turnno">あと5回</span><span class="delta" id="mdelta"></span></div>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div id="inbox">
+      <textarea id="say" class="say-in" maxlength="400" placeholder="班長として 実際に言う言葉で"></textarea>
+      <div class="hint">1回に言うのは実際の会話くらいの長さで。声でも答えられる（Win＋H・スマホのマイク）。</div>
+      <div class="err" id="err"></div>
+      <div class="actions"><button class="ghost" id="stop">ここで終わる</button><button class="primary" id="send">話す</button></div>
+    </div>
+    <p class="typing hide" id="typing">相手が考えています…</p>
+  </section>
+
+  <section id="wait" class="box wait hide"><div class="dots">● ● ●</div><p style="margin:8px 0 0">振り返りをまとめています。</p></section>
+
+  <section id="review" class="result hide">
+    <div class="grade"><div class="letter" id="rletter">80</div><div><p class="big"><span id="rmeter"></span><small> / 100</small></p><p class="note" id="rnote"></p></div></div>
+    <p class="habit" id="rsum"></p>
+    <div class="lesson"><h4>いちばん効いたひとこと</h4><p class="better" id="rbest"></p><p class="orig" id="rbestwhy"></p></div>
+    <div class="lesson" id="rworstbox"><h4>効かなかったひとこと</h4><p class="orig" id="rworst" style="font-weight:700;color:var(--fg)"></p><p class="orig" id="rworstwhy"></p></div>
+    <div class="lesson"><h4>次に同じ場面なら 最初のひとことは</h4><p class="better" id="rbetter"></p></div>
+    <div class="lesson"><h4>メーターの動き</h4><ol class="trace" id="trace"></ol></div>
+    <div class="actions"><button class="ghost" id="again2">↺ 同じ場面をもう一度</button><button class="ghost" id="other">ほかの場面</button></div>
+  </section>
+
+  <section id="fail" class="box hide"><p id="failmsg" style="margin:0 0 10px"></p><div class="actions"><button class="ghost" id="retry">もう一度送る</button></div></section>
+
+  <p class="train"><a href="../">← 診断にもどる</a></p>
+</div>
+<script>
+const API="https://stance.tkg1-11-14.workers.dev/practice";
+const S=[
+ {name:"田中さん",start:30,scene:"あなたは組立ラインの班長です。先週から部品の置き方を新しいやり方に変えました。ベテランの田中さんが休憩のあとにあなたのところへ来ました。",open:"班長、この新しい置き方、正直やりにくいよ。前のほうがよかった。俺はもう20年このやり方でやってきたんだから"},
+ {name:"佐藤さん",start:25,scene:"入って3か月の新人の佐藤さんが、ボルトの締め忘れをまたやってしまいました。今月で3回目です。声をかけると、佐藤さんはうつむきました。",open:"すみません……ちゃんと気をつけてるつもりなんですけど"},
+ {name:"山本さん",start:20,scene:"最終検査で塗装のはがれた部品が10個見つかりました。前の工程の山本さんは2時間前から「なんか変だな」と気づいていたのに、ラインを止めずに流していました。",open:"止めたら、また遅れるって言われると思って……"},
+ {name:"中村さん",start:35,scene:"来月から部品棚の配置を見直す改善を始めます。入社2年目の中村さんに任せようと声をかけると、中村さんはおどろいた顔をしました。",open:"え、ぼくがですか？ こういうのはやったことがないんですけど……"},
+ {name:"課長",start:30,scene:"あなたが決めた「締めたら印をつける」手順を、ベテランの木村さんが守らずに流し、締め不足がお客さんの工場まで届きました。課長があなたのところへ来ました。",open:"この手順、決めたのは君だよな。で、誰がやったんだ？"}
+];
+const MAX=5,GOAL=80;
+const $=id=>document.getElementById(id);
+let key="",q=0,meter=30,turns=[],busy=false,lastSay="";
+try{const m=location.search.match(/[?&]k=([0-9a-f]{16,})/);if(m)localStorage.setItem("stance_pk",m[1]);key=localStorage.getItem("stance_pk")||"";}catch(e){}
+const SECS=["locked","pick","talk","wait","review","fail"];
+function show(...ids){SECS.forEach(s=>$(s).classList.toggle("hide",!ids.includes(s)));}
+function bubble(who,text,d){const el=document.createElement("div");el.className="msg "+(who==="me"?"me":"them");
+  el.innerHTML='<span class="who"></span><span class="t"></span>';el.querySelector(".who").textContent=who==="me"?"あなた（班長）":S[q].name;el.querySelector(".t").textContent=text;
+  if(d!==undefined){const s=document.createElement("span");s.className="dl";s.textContent=`気持ち ${d>0?"+":""}${d}`;el.appendChild(s);}
+  $("chat").appendChild(el);el.scrollIntoView({block:"end",behavior:"smooth"});}
+function setMeter(v,d){meter=v;$("mnum").textContent=v;$("mfill").style.width=v+"%";
+  const md=$("mdelta");if(d===undefined){md.textContent="";md.className="delta";}else{md.textContent=(d>0?"+":"")+d;md.className="delta "+(d>0?"up":d<0?"down":"");}
+  $("turnno").textContent=`あと${MAX-turns.length}回`;}
+function start(i){q=i;turns=[];$("chat").innerHTML="";$("scene").textContent=S[q].scene;$("mname").textContent=`${S[q].name}の気持ち`;
+  setMeter(S[q].start);bubble("them",S[q].open);$("say").value="";$("err").textContent="";$("inbox").classList.remove("hide");show("talk");window.scrollTo(0,0);$("say").focus();}
+function pickList(){const box=$("picks");box.innerHTML="";S.forEach((s,i)=>{const b=document.createElement("button");b.className="pick";
+  b.innerHTML="<b></b><span class='sub'></span>";b.querySelector("b").textContent=`${i+1}. ${s.name}`;b.querySelector(".sub").textContent=`「${s.open}」`;b.onclick=()=>start(i);box.appendChild(b);});show("pick");}
+async function post(path,body){const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key,q,...body})});const d=await r.json();d._ok=r.ok;return d;}
+function errMsg(d){return d.error==="locked"?"練習チャットは試作中で まだ使えません。":d.error==="quota"?"今月の練習の枠は終わりました。":"返事を受け取れませんでした。もう一度送ってください。";}
+$("send").onclick=async()=>{if(busy)return;const v=$("say").value.trim();if(!v){$("err").textContent="言葉を書いてから話してください";return;}
+  busy=true;lastSay=v;$("err").textContent="";bubble("me",v);$("say").value="";$("typing").classList.remove("hide");$("send").disabled=true;
+  try{const d=await post("",{meter,turns,say:v});
+    if(!d._ok||d.error){$("err").textContent=errMsg(d);$("chat").lastChild.remove();$("say").value=v;return;}
+    turns.push({me:v,them:d.reply,delta:d.delta,why:d.why});setMeter(d.meter,d.delta);bubble("them",d.reply,d.delta);
+    if(meter>=GOAL||turns.length>=MAX){$("inbox").classList.add("hide");setTimeout(review,1200);}
+  }catch(e){$("err").textContent="つながりませんでした。もう一度送ってください。";$("chat").lastChild.remove();$("say").value=v;}
+  finally{busy=false;$("typing").classList.add("hide");$("send").disabled=false;}};
+$("say").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))$("send").click();});
+$("stop").onclick=()=>{if(!turns.length){pickList();return;}review();};
+async function review(){show("wait");window.scrollTo(0,0);
+  try{const d=await post("/review",{turns});if(!d._ok||d.error){fail(errMsg(d));return;}renderReview(d);}catch(e){fail("つながりませんでした。もう一度送ってください。");}}
+function fail(m){$("failmsg").textContent=m;show("fail");}
+$("retry").onclick=()=>review();
+function renderReview(d){const ok=meter>=GOAL;$("rletter").textContent=ok?"◎":meter>=50?"○":"△";$("rletter").className="letter "+(ok?"S":meter>=50?"B":"C");
+  $("rmeter").textContent=meter;$("rnote").textContent=ok?`${S[q].name}の気持ちが動いた（${turns.length}回で到達）`:`${turns.length}回で ${S[q].start} → ${meter}`;
+  $("rsum").textContent=d.summary||"";
+  $("rbest").textContent=d.best&&d.best.text?`「${d.best.text}」`:"";$("rbestwhy").textContent=d.best?d.best.why||"":"";
+  const w=d.worst&&d.worst.text;$("rworstbox").classList.toggle("hide",!w);if(w){$("rworst").textContent=`「${d.worst.text}」`;$("rworstwhy").textContent=d.worst.why||"";}
+  $("rbetter").textContent=d.better?`「${d.better.replace(/^「|」$/g,"")}」`:"";
+  const tr=$("trace");tr.innerHTML="";turns.forEach(t=>{const li=document.createElement("li");li.innerHTML='<b class="delta"></b> <span class="m"></span><br><span class="why"></span>';
+    const b=li.querySelector(".delta");b.textContent=(t.delta>0?"+":"")+t.delta;b.classList.add(t.delta>0?"up":t.delta<0?"down":"x");
+    li.querySelector(".m").textContent=`「${t.me}」`;li.querySelector(".why").textContent=t.why||"";tr.appendChild(li);});
+  show("review");}
+$("again2").onclick=()=>start(q);
+$("other").onclick=()=>pickList();
+if(!key){show("locked");}else{const m=location.search.match(/[?&]s=([1-5])/);if(m)start(parseInt(m[1],10)-1);else pickList();}
+</script>
+</body>
+</html>

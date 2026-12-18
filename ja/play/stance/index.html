@@ -147,6 +147,7 @@ details.info ul{padding-left:1.2em;margin:8px 0 2px;display:flex;flex-direction:
     <div class="lesson"><h4>物差しごとの点と根拠</h4><div id="axes"></div></div>
     <div class="lesson hide" id="penbox"><h4 id="penh">減点</h4><div id="pens"></div></div>
     <div class="lesson"><h4 id="rwlabel">こう言えばもっとよかった</h4><p class="orig" id="rworig"></p><p class="better" id="rwbetter"></p></div>
+    <div class="lesson hide" id="pracbox"><h4>この場面を練習する</h4><p class="sub" style="margin:0 0 8px">AIの相手と何回か話して 気持ちのメーターを80まで上げる練習（試作）。</p><a class="primary" id="praclink" href="practice/" style="display:block;text-align:center;text-decoration:none">練習チャットへ →</a></div>
     <div class="lesson fb"><h4>感想を聞かせてください</h4><p>まだ試用版です。「点数が思ったより低かった」「この場面はちがう」など ひとことでもうれしいです。</p><p><a href="mailto:takagi.tsutomu.works@gmail.com?subject=%E3%83%AA%E3%83%BC%E3%83%80%E3%83%BC%E8%A8%BA%E6%96%AD%E3%81%AE%E6%84%9F%E6%83%B3">メールで感想を送る →</a></p></div>
     <div class="actions"><button class="ghost" id="again">↺ もう一度やる</button></div>
   </section>
@@ -252,6 +253,7 @@ function result(d){
     pens.forEach(x=>{const el=document.createElement("div");el.className="axis";el.innerHTML='<span class="n"></span><span class="p minus">-5</span><span class="q"></span>';
       el.querySelector(".n").textContent=`${x.name}（${x.q}問目）`;el.querySelector(".q").textContent=x.evidence?`「${x.evidence}」`:"";pb.appendChild(el);});}
   if(d.rewrite){$("rwlabel").textContent=`こう言えばもっとよかった（${d.rewrite.q}問目）`;$("rworig").textContent=`あなたの答え：「${d.rewrite.original||""}」`;$("rwbetter").textContent=`「${d.rewrite.better||""}」`;}
+  try{if(localStorage.getItem("stance_pk")&&d.rewrite&&d.rewrite.q){$("praclink").href=`practice/?s=${d.rewrite.q}`;$("pracbox").classList.remove("hide");}}catch(e){}
   radar(d.axes);show("result");
 }
 function radar(axes){
