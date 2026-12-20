@@ -58,6 +58,11 @@ button{font:inherit;cursor:pointer}
 .opt{display:block;width:100%;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:12px;margin:8px 0;color:var(--fg);min-height:48px;line-height:1.5}
 .opt.say{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--bg))}
 .opt.ng{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--bg))}
+.opt{display:flex;align-items:flex-start;gap:10px}
+.opt .lt{flex:0 0 30px;height:30px;border-radius:50%;background:var(--fg);color:var(--bg);font-weight:800;font-size:1rem;display:flex;align-items:center;justify-content:center;margin-top:-2px}
+.opt.say .lt{background:var(--good);color:#fff} .opt.ng .lt{background:var(--bad);color:#fff}
+.opt .tx{flex:1}
+.lt.sm{display:inline-flex;width:22px;height:22px;font-size:.8rem;vertical-align:middle;margin:0 2px;border-radius:50%;background:var(--fg);color:var(--bg);font-weight:800;align-items:center;justify-content:center}
 .opt.dis{opacity:.4}
 .opt .tag{display:inline-block;font-size:.72rem;font-weight:700;border-radius:3px;padding:0 6px;margin-right:6px;color:#fff}
 .opt.say .tag{background:var(--good)} .opt.ng .tag{background:var(--bad)}
@@ -129,7 +134,7 @@ function map(now,lab){lab=lab||"今ここ";
 function intro(){
   const off=!/workers\.dev$|mendomilab\.com$/.test(location.hostname);
   app.innerHTML=(off?`<div class="card" style="border:2px solid var(--tape)"><p class="lead" style="margin:0 0 6px">確認は こちらのページで</p><p style="margin:0">このページからはAIにつながりません。1問版まで試せるページはこちらです。</p><a class="go" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://stance.tkg1-11-14.workers.dev/quick" target="_blank" rel="noopener">確認用ページを開く</a></div>`:"")+`<div class="card"><p class="lead">この診断は 簡易版→1問版→フル版 の3段です。簡易版だけでも あなたのリーダーのタイプがわかります。</p>${map(-1)}
-  <div style="border-left:5px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);padding:10px 12px;margin:14px 0 4px;border-radius:6px;line-height:1.6"><b style="color:var(--bad)">1つの場面で 2回 選びます</b><br>① <span style="background:linear-gradient(transparent 55%,color-mix(in srgb,var(--good) 35%,transparent) 55%);font-weight:700">自分ならこう言う</span> を1つ<br>② <span style="background:linear-gradient(transparent 55%,color-mix(in srgb,var(--bad) 30%,transparent) 55%);font-weight:700">これは言っちゃダメ</span> を1つ<br><small>②を選ぶと 次の問題へ進みます</small></div>
+  <div style="border-left:5px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);padding:10px 12px;margin:14px 0 4px;border-radius:6px;line-height:1.6"><b style="color:var(--bad)">1つの場面で 2回 選びます</b><br>A〜Dの4つの言い方から<br>① <span style="background:linear-gradient(transparent 55%,color-mix(in srgb,var(--good) 35%,transparent) 55%);font-weight:700">自分ならこう言う</span> を1つ<br>② <span style="background:linear-gradient(transparent 55%,color-mix(in srgb,var(--bad) 30%,transparent) 55%);font-weight:700">これは言っちゃダメ</span> を1つ<br><small>②を選ぶと 次の問題へ進みます</small></div>
   <button class="go" id="go">まず簡易版をはじめる（約1分）</button></div>`;
   document.getElementById("go").onclick=()=>{qi=0; ans=[]; question();};
 }
@@ -138,9 +143,9 @@ function question(){
   app.innerHTML=`<div class="card">
    <div class="pbar"><span class="no">${qi+1}/5</span><span class="bar"><i style="width:${qi*20}%"></i></span></div>
    <p class="scene">${esc(q.scene)}</p><p class="quote">${esc(q.quote)}</p>
-   <div class="steps2"><div class="st2 say ${a.say==null?"on":"ok"}"><b>${a.say==null?"①":"✓"} 自分なら言う</b>${a.say==null?"いまここ":"選びました"}</div><div class="st2 ng ${a.say!=null&&a.ng==null?"on":""}"><b>② 言っちゃダメ</b>${a.say==null?"つぎに選びます":"いまここ"}</div></div>
-   <p class="q2 ${a.say==null?"s1":"s2"}">${a.say==null?"① まず <em>自分ならこう言う</em> を1つ選んでください":"② つぎに <em>これは言っちゃダメ</em> を1つ選んでください（選ぶと次の問題へ進みます）"}</p>
-   ${q.o.map((o,i)=>`<button class="opt ${a.say===i?"say":""} ${a.ng===i?"ng":""} ${a.say!=null&&a.ng==null&&a.say===i?"dis":""}" data-i="${i}">${a.say===i?'<span class="tag">言う</span>':a.ng===i?'<span class="tag">ダメ</span>':""}${esc(o[1])}</button>`).join("")}
+   <div class="steps2"><div class="st2 say ${a.say==null?"on":"ok"}"><b>${a.say==null?"①":"✓"} 自分なら言う</b>${a.say==null?"いまここ":`<span class="lt sm" style="background:var(--good);color:#fff">${"ABCD"[a.say]}</span> を選びました`}</div><div class="st2 ng ${a.say!=null&&a.ng==null?"on":""}"><b>② 言っちゃダメ</b>${a.say==null?"つぎに選びます":"いまここ"}</div></div>
+   <p class="q2 ${a.say==null?"s1":"s2"}">${a.say==null?"① まず <em>自分ならこう言う</em> を A〜D から1つ選んでください":`② つぎに <em>これは言っちゃダメ</em> を ${"ABCD".split("").filter((c,k)=>k!==a.say).join("・")} から1つ選んでください（選ぶと次の問題へ進みます）`}</p>
+   ${q.o.map((o,i)=>`<button class="opt ${a.say===i?"say":""} ${a.ng===i?"ng":""} ${a.say!=null&&a.ng==null&&a.say===i?"dis":""}" data-i="${i}"><span class="lt">${"ABCD"[i]}</span><span class="tx">${a.say===i?'<span class="tag">言う</span>':a.ng===i?'<span class="tag">ダメ</span>':""}${esc(o[1])}</span></button>`).join("")}
    <div style="display:flex;gap:8px;margin-top:8px">${qi>0||a.say!=null?`<button class="ghost" id="back">${a.say!=null?"選びなおす":"もどる"}</button>`:""}</div>
    <button class="go" id="next" ${a.say!=null&&a.ng!=null?"":"disabled"}>${qi<4?"次へ":"結果を見る"}</button></div>`;
   app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i; const cur=ans[qi]||{say:null,ng:null};
@@ -150,7 +155,7 @@ function question(){
   document.getElementById("next").onclick=()=>{ if(qi<4){qi++; question();} else result(); };
 }
 function result(){
-  const per=Q.map((q,i)=>{const s=q.o[ans[i].say][0], n=q.o[ans[i].ng][0]; return {s,n,pt:SAY[s]+NG[n],sayTxt:q.o[ans[i].say][1]};});
+  const per=Q.map((q,i)=>{const s=q.o[ans[i].say][0], n=q.o[ans[i].ng][0]; return {s,n,pt:SAY[s]+NG[n],sayTxt:q.o[ans[i].say][1],sl:"ABCD"[ans[i].say],nl:"ABCD"[ans[i].ng]};});
   const total=per.reduce((a,x)=>a+x.pt,0);
   const cnt={t:0,n:0,d:0,b:0}; per.forEach(x=>cnt[x.s]++);
   const tk=["t","n","d","b"].reduce((a,k)=>cnt[k]>cnt[a]?k:a,"t"), T=TYPES[tk];
@@ -164,7 +169,7 @@ function result(){
   <div class="card"><div class="two"><div><h4>このタイプの強み</h4><p>${T.good}</p></div><div class="w"><h4>気をつけたいこと</h4><p>${T.warn}</p></div></div></div>
   <div class="card"><p class="lead" style="font-size:.95rem">5つの場面で 選んだ言い方</p>
    <p class="note" style="margin:-4px 0 6px">場面ごとに100点満点。上の点数は この5つの平均です。</p>
-   <table>${per.map((x,i)=>`<tr class="${i===low?"low":""}"><td>${i+1}. ${esc(Q[i].who)}<br>「${esc(x.sayTxt)}」${i===low?'<br><span class="chip">いちばん伸びしろ</span>':""}</td><td class="n">${fmt(x.pt*5)}<br><span class="note">/100</span></td></tr>`).join("")}</table></div>
+   <table>${per.map((x,i)=>`<tr class="${i===low?"low":""}"><td>${i+1}. ${esc(Q[i].who)}　<span class="note">言う <b>${x.sl}</b>・ダメ <b>${x.nl}</b></span><br>「${esc(x.sayTxt)}」${i===low?'<br><span class="chip">いちばん伸びしろ</span>':""}</td><td class="n">${fmt(x.pt*5)}<br><span class="note">/100</span></td></tr>`).join("")}</table></div>
   <div class="card"><p class="lead">いちばん伸びしろは ${low+1}問目「${esc(Q[low].who)}」の場面です</p>
    <p>選ぶのではなく 自分の言葉で答えると あなたの言葉をAIが分析して もっと正確にわかります。打っても 声で話してもOK。</p>
    <button class="go" id="toOne">伸びしろの場面に 自分の言葉で答える（約2分）</button>
