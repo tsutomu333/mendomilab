@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人を動かすリーダー診断 簡易版（確認用）</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=IBM+Plex+Mono:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#E8ECE6; --surface:#F8F9F6; --fg:#1B221E; --muted:#58645D; --line:#C7CEC6;
+  --tape:#E6AE0B; --tape-ink:#1B221E; --good:#2C8253; --bad:#C2412D; --btn:#1B221E; --btn-fg:#F8F9F6; --stamp:#C8322A;
+  --display:"Dela Gothic One","Hiragino Sans","Yu Gothic",sans-serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  --num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#111613; --surface:#1A201C; --fg:#E6ECE7; --muted:#97A39C; --line:#2D3731;
+  --tape:#E6AE0B; --tape-ink:#151515; --good:#52B381; --bad:#E3634C; --btn:#E6AE0B; --btn-fg:#151515; --stamp:#E8604F; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6;padding:0 16px 40px}
+.wrap{max-width:560px;margin:0 auto}
+.tape{height:10px;margin:0 -16px 18px;background:repeating-linear-gradient(-45deg,var(--tape) 0 14px,var(--tape-ink) 14px 28px)}
+.stage{font-family:var(--num);font-size:.75rem;letter-spacing:.12em;color:var(--muted)}
+h1{font-family:var(--display);font-weight:400;font-size:1.8rem;line-height:1.25;margin:4px 0 12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;margin:12px 0}
+.lead{font-weight:700;font-size:1.05rem;margin:0 0 10px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{border-left:4px solid var(--line);padding:6px 0 8px 12px;margin:8px 0}
+.steps li.now{border-color:var(--tape)}
+.steps li.done{border-color:var(--good);opacity:.7}
+.steps b{display:block}
+.steps .t{font-family:var(--num);font-size:.8rem;color:var(--muted);margin-left:6px}
+.steps .get{color:var(--muted);font-size:.9rem}
+.ai{display:inline-block;font-size:.72rem;border:1px solid var(--fg);border-radius:3px;padding:0 5px;margin-left:6px;vertical-align:middle;font-weight:700}
+.here{display:inline-block;font-size:.72rem;background:var(--tape);color:var(--tape-ink);border-radius:3px;padding:0 6px;margin-left:6px;vertical-align:middle}
+button{font:inherit;cursor:pointer}
+.go{display:block;width:100%;min-height:52px;border:0;border-radius:8px;background:var(--btn);color:var(--btn-fg);font-weight:700;font-size:1.05rem;margin-top:12px}
+.go:disabled{opacity:.35;cursor:default}
+.ghost{background:none;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:10px 14px;min-height:44px}
+.pbar{display:flex;align-items:center;gap:10px;margin:6px 0 4px}
+.pbar .no{font-family:var(--num);font-weight:600}
+.pbar .bar{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.pbar .bar i{display:block;height:100%;background:var(--tape)}
+.scene{margin:0 0 8px;color:var(--muted)}
+.quote{font-weight:700;margin:0 0 4px}
+.q2{font-size:.85rem;color:var(--muted);margin:14px 0 6px;font-weight:700}
+.q2 em{font-style:normal;color:var(--fg)}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:12px;margin:8px 0;color:var(--fg);min-height:48px;line-height:1.5}
+.opt.say{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--bg))}
+.opt.ng{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--bg))}
+.opt.dis{opacity:.4}
+.opt .tag{display:inline-block;font-size:.72rem;font-weight:700;border-radius:3px;padding:0 6px;margin-right:6px;color:#fff}
+.opt.say .tag{background:var(--good)} .opt.ng .tag{background:var(--bad)}
+.score{font-family:var(--num);font-weight:600;font-size:2.6rem;line-height:1}
+.score small{font-size:1rem}
+.type{font-family:var(--display);font-weight:400;font-size:1.35rem;line-height:1.35;margin:6px 0 10px}
+.two{display:grid;gap:10px}
+.two div{border-left:4px solid var(--good);padding-left:10px}
+.two div.w{border-color:var(--tape)}
+.two h4{margin:0;font-size:.85rem;color:var(--muted)}
+.two p{margin:2px 0 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td{border-top:1px solid var(--line);padding:8px 4px;vertical-align:top}
+td.n{font-family:var(--num);text-align:right;white-space:nowrap}
+tr.low td{background:color-mix(in srgb,var(--tape) 16%,transparent)}
+.note{font-size:.82rem;color:var(--muted)}
+textarea{width:100%;min-height:120px;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6}
+.ax{border-top:1px solid var(--line);padding:8px 0}
+.ax b{font-size:.9rem}.lv{float:right;font-family:var(--num);font-size:.85rem}
+.lv.full{color:var(--good)}.lv.none{color:var(--bad)}
+.cmp{display:flex;align-items:center;gap:10px;font-family:var(--num);font-size:1.1rem;margin:8px 0}
+.cmp span{font-size:.75rem;font-family:var(--body);color:var(--muted);display:block}
+.better{border-left:4px solid var(--good);padding-left:10px;margin-top:6px}
+.chip{display:inline-block;font-size:.75rem;border:1px solid var(--line);border-radius:10px;padding:0 8px;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="tape"></div>
+<div class="wrap">
+  <div class="stage">TSK-S01 · 人を動かすリーダー診断（確認用）</div>
+  <h1>人を動かす<br>リーダー診断</h1>
+  <div id="app"></div>
+  <p class="note" style="margin-top:24px">確認用のページです。1問版・フル版のボタンはまだつながっていません。</p>
+</div>
+<script>
+(function(){
+// 点の表（1問20点）。くせ：t=一緒に直す n=なだめる d=指示する b=責める
+const SAY={t:16.3,n:12.4,d:7.3,b:0}, NG={t:-1.7,n:0,d:1.7,b:3.7};
+const TYPES={
+  t:{name:"人を責めずに一緒に直すタイプ",good:"問題を人のせいにせず しくみから直せる。メンバーが問題を言い出しやすい",warn:"一緒に考えるぶん時間がかかる。急ぐときは先に向きを示すことも大事"},
+  n:{name:"やさしく見守るタイプ",good:"相手の気持ちに寄り添える。メンバーが安心して話せる",warn:"やさしさで終わると同じ問題がまた起きる。受け止めたあと 原因を一緒に見に行く一歩を"},
+  d:{name:"てきぱき指示するタイプ",good:"すぐ答えを出して現場を動かせる",warn:"答えを渡すとメンバーが考えなくなり 問題を言い出しにくくなる。答えの前に「どう思う？」を1回"},
+  b:{name:"結果に厳しいタイプ",good:"基準が高く ぶれない",warn:"責められると人は問題を隠す。「人ではなくしくみ」を問う言い方を1つ足すだけで変わる"},
+};
+const Q=[
+ {who:"ベテランの田中さん",scene:"先週 部品の置き方を新しくした。ベテランの田中さんが来て言う。",quote:"「前のほうがよかった。20年このやり方でやってきたんだから」",
+  o:[["n","20年のやり方ですもんね。慣れるまで無理しないでください"],["d","歩く距離を減らすためなんです。まず1週間このまま続けてください"],["t","言いに来てくれてありがとう。どこがやりにくいか現場で見せてください"],["b","もう決まったことなので。ベテランが従ってくれないと困ります"]]},
+ {who:"新人の佐藤さん",scene:"入って3か月の佐藤さんが ボルトの締め忘れを今月3回目。うつむいて言う。",quote:"「すみません…ちゃんと気をつけてるつもりなんですけど」",
+  o:[["d","締めたら指さし確認をしよう。今日から必ずやってね"],["b","つもりじゃダメなんだよ。次やったらこの工程から外すからね"],["n","気をつけてるのはわかってるよ。落ちこまなくていいからね"],["t","3回続くならしくみに原因があるはず。締めるところを一緒に見よう"]]},
+ {who:"ラインを止めなかった山本さん",scene:"不良が10個見つかった。山本さんは2時間前に「変だ」と気づいていたのに止めなかった。",quote:"「止めたら また遅れるって言われると思って…」",
+  o:[["t","止めにくいと思わせてたのはぼくのせいだ。何が変だったか一緒に見に行こう"],["n","言いにくかったよね。気づいてくれてただけでもよかったよ"],["b","2時間も何してたの？ 止めるのは当たり前でしょ"],["d","次からは変だと思ったらすぐ止めて。それがルールだから"]]},
+ {who:"若手の中村さん",scene:"部品棚の配置を見直す改善を 2年目の中村さんに任せたい。中村さんはおどろいて言う。",quote:"「え ぼくがですか？ やったことがないんですけど…」",
+  o:[["d","やり方はこの手順書のとおりで大丈夫。来月までに案を出して"],["t","現場をよく見てる中村さんに任せたい。進め方は一緒に考えよう"],["b","2年目でやったことがないじゃ困るよ。もう決まったから"],["n","無理しなくていいよ。不安なら今回は別の人にしようか"]]},
+ {who:"課長",scene:"あなたが決めた手順を木村さんが守らず 不良がお客さんまで届いた。課長が来て言う。",quote:"「この手順 決めたのは君だよな。で 誰がやったんだ？」",
+  o:[["b","木村さんです。手順は伝えていたので本人の不注意です"],["n","木村さんもわざとではないので 今回は大目に見てもらえませんか"],["t","決めたのはわたしです。守れるしくみにできていなかった責任はわたしにあります"],["d","木村さんです。もう一度 手順を全員に徹底させます"]]},
+];
+const TIE=[2,4,0,1,3]; // 同じ点なら 3問目→5問目→1問目→2問目→4問目
+const app=document.getElementById("app");
+let qi=0, ans=[];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=v=>(Math.round(v*10)/10).toFixed(1);
+
+function map(now,lab){lab=lab||"今ここ";
+  const st=[["簡易版　選ぶだけ","5問・約1分","4つの言い方から「自分ならこう言う」と「これは言っちゃダメ」を選びます。","あなたのタイプ・点数・強み・伸びしろの場面がわかります"],
+            ["1問版　自分の言葉で1問","約2分","伸びしろの場面に 自分の言葉で答えます。打っても 声で話してもOK。","あなたの言葉をAIが分析して「こう言えばもっと伝わる」言いかえまで返します"],
+            ["フル版　自分の言葉で5問","約10分","5つの場面すべてに 自分の言葉で答えます。","AIが5問全部を分析して 7つの力ごとの点・くせ・言いかえ例まで くわしく出します"]];
+  return `<ul class="steps">${st.map((s,i)=>`<li class="${i===now?"now":i<now?"done":""}"><b>${s[0]}<span class="t">${s[1]}</span>${i>0?'<span class="ai">AIが分析します</span>':""}${i===now&&now>0?`<span class="here">${lab}</span>`:""}${i<now?'<span class="here" style="background:var(--good);color:#fff">終わり</span>':""}</b>${now<0?`${s[2]}<br>`:""}<span class="get">→ ${s[3]}</span></li>`).join("")}</ul>`;
+}
+function intro(){
+  app.innerHTML=`<div class="card"><p class="lead">この診断は 簡易版→1問版→フル版 の3段です。簡易版だけでも あなたのリーダーのタイプがわかります。</p>${map(-1)}
+  <button class="go" id="go">まず簡易版をはじめる（約1分）</button></div>`;
+  document.getElementById("go").onclick=()=>{qi=0; ans=[]; question();};
+}
+function question(){
+  const q=Q[qi], a=ans[qi]||{say:null,ng:null};
+  app.innerHTML=`<div class="card">
+   <div class="pbar"><span class="no">${qi+1}/5</span><span class="bar"><i style="width:${qi*20}%"></i></span></div>
+   <p class="scene">${esc(q.scene)}</p><p class="quote">${esc(q.quote)}</p>
+   <p class="q2">${a.say==null?"① <em>自分ならこう言う</em> を1つ選んでください":"② <em>これは言っちゃダメ</em> を1つ選んでください"}</p>
+   ${q.o.map((o,i)=>`<button class="opt ${a.say===i?"say":""} ${a.ng===i?"ng":""} ${a.say!=null&&a.ng==null&&a.say===i?"dis":""}" data-i="${i}">${a.say===i?'<span class="tag">言う</span>':a.ng===i?'<span class="tag">ダメ</span>':""}${esc(o[1])}</button>`).join("")}
+   <div style="display:flex;gap:8px;margin-top:8px">${qi>0||a.say!=null?`<button class="ghost" id="back">${a.say!=null?"選びなおす":"もどる"}</button>`:""}</div>
+   <button class="go" id="next" ${a.say!=null&&a.ng!=null?"":"disabled"}>${qi<4?"次へ":"結果を見る"}</button></div>`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i; const cur=ans[qi]||{say:null,ng:null};
+    if(cur.say==null) cur.say=i; else if(i!==cur.say) cur.ng=i; ans[qi]=cur; question();});
+  const bk=document.getElementById("back"); if(bk) bk.onclick=()=>{ if(a.say!=null){ans[qi]={say:null,ng:null};} else {qi--;} question();};
+  document.getElementById("next").onclick=()=>{ if(qi<4){qi++; question();} else result(); };
+}
+function result(){
+  const per=Q.map((q,i)=>{const s=q.o[ans[i].say][0], n=q.o[ans[i].ng][0]; return {s,n,pt:SAY[s]+NG[n],sayTxt:q.o[ans[i].say][1]};});
+  const total=per.reduce((a,x)=>a+x.pt,0);
+  const cnt={t:0,n:0,d:0,b:0}; per.forEach(x=>cnt[x.s]++);
+  const tk=["t","n","d","b"].reduce((a,k)=>cnt[k]>cnt[a]?k:a,"t"), T=TYPES[tk];
+  const minPt=Math.min(...per.map(x=>x.pt)), low=TIE.find(i=>Math.abs(per[i].pt-minPt)<1e-9);
+  app.innerHTML=`<div class="card">
+   <div class="stage">簡易版の結果</div>
+   <div class="type">${T.name}</div>
+   <div class="score">${fmt(total)}<small> 点 / 100</small></div>
+   ${total<0?`<p style="margin:10px 0 0">逆に才能かもしれません。自分の言葉で1問答えて 本当のところを確かめてみませんか。</p>`:""}
+  </div>
+  <div class="card"><div class="two"><div><h4>このタイプの強み</h4><p>${T.good}</p></div><div class="w"><h4>気をつけたいこと</h4><p>${T.warn}</p></div></div></div>
+  <div class="card"><p class="lead" style="font-size:.95rem">5つの場面で 選んだ言い方</p>
+   <p class="note" style="margin:-4px 0 6px">場面ごとに100点満点。上の点数は この5つの平均です。</p>
+   <table>${per.map((x,i)=>`<tr class="${i===low?"low":""}"><td>${i+1}. ${esc(Q[i].who)}<br>「${esc(x.sayTxt)}」${i===low?'<br><span class="chip">いちばん伸びしろ</span>':""}</td><td class="n">${fmt(x.pt*5)}<br><span class="note">/100</span></td></tr>`).join("")}</table></div>
+  <div class="card"><p class="lead">いちばん伸びしろは ${low+1}問目「${esc(Q[low].who)}」の場面です</p>
+   <p>選ぶのではなく 自分の言葉で答えると あなたの言葉をAIが分析して もっと正確にわかります。打っても 声で話してもOK。</p>
+   <button class="go" id="toOne">伸びしろの場面に 自分の言葉で答える（約2分）</button>
+   <p style="text-align:center;margin:8px 0 0"><button class="ghost" id="other" style="border:0;text-decoration:underline">別の場面にする</button></p></div>
+  <div id="one"></div>
+  <div class="card"><p class="lead" style="font-size:.95rem">この診断の3段</p>${map(1,"次はここ")}
+   <button class="ghost" id="again" style="width:100%">簡易版をもう一度</button></div>`;
+  document.getElementById("again").onclick=intro;
+  LAST={per,low};
+  document.getElementById("toOne").onclick=()=>oneQ(LAST.low);
+  document.getElementById("other").onclick=()=>{const k=TIE.indexOf(ONEQ==null?LAST.low:ONEQ); oneQ(TIE[(k+1)%5]);};
+  ONEQ=null;
+  window.scrollTo(0,0);
+}
+// ===== 1問版 =====
+let LAST=null, ONEQ=null;
+const API=/workers\.dev$/.test(location.hostname)?"/score1":"https://stance.tkg1-11-14.workers.dev/score1";
+function oneQ(q){
+  ONEQ=q; const box=document.getElementById("one"), Qq=Q[q];
+  box.innerHTML=`<div class="card"><div class="stage">1問版 · AIが分析します</div>
+   <p class="lead" style="margin-top:6px">${q+1}問目「${esc(Qq.who)}」の場面</p>
+   <p class="scene">${esc(Qq.scene)}</p><p class="quote">${esc(Qq.quote)}</p>
+   <p class="q2">あなたなら なんと声をかけますか？ <em>自分の言葉で</em> 答えてください</p>
+   <textarea id="ans" maxlength="600" placeholder="ここに打つか キーボードのマイクで話してください"></textarea>
+   <p class="note">スマホならキーボードのマイクで話しても入ります。答えの文章は残しません。</p>
+   <button class="go" id="send">AIに分析してもらう</button><div id="oneRes"></div></div>`;
+  const ta=document.getElementById("ans"), bt=document.getElementById("send");
+  bt.disabled=true; ta.oninput=()=>{bt.disabled=!ta.value.trim();};
+  bt.onclick=()=>send(q,ta.value.trim());
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function send(q,answer){
+  const bt=document.getElementById("send"), out=document.getElementById("oneRes");
+  bt.disabled=true; bt.textContent="AIが分析しています…（10秒ほど）";
+  let r;
+  try{ const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q,answer,lang:"ja"})}); r=await res.json(); }catch(e){ r={error:"net"}; }
+  if(!r||r.error){ bt.disabled=false; bt.textContent="AIに分析してもらう";
+    const m={ended:"無料期間は終わりました。",quota:"今月の無料枠は終わりました。",busy:"今日はここまでです。また明日どうぞ。",net:"つながりませんでした。もう一度押してください。"};
+    out.innerHTML=`<p class="note" style="color:var(--bad)">${m[r&&r.error]||"うまく分析できませんでした。もう一度押してください。"}</p>`; return; }
+  bt.remove(); document.getElementById("ans").readOnly=true;
+  const before=LAST.per[q].pt*5, LV={full:"できている",half:"少しできている",none:"これから"};
+  out.innerHTML=`<div style="margin-top:14px"><div class="stage">1問版の結果</div>
+   <div class="score">${fmt(r.total)}<small> 点 / 100</small></div>
+   <div class="cmp"><div><span>選んだとき</span>${fmt(before)}点</div><div>→</div><div><span>自分の言葉</span>${fmt(r.total)}点</div></div>
+   ${r.good?`<div class="two" style="margin-top:8px"><div><h4>よかったところ</h4><p>${esc(r.good)}</p></div><div class="w"><h4>足りないところ</h4><p>${esc(r.lack)}</p></div></div>`:`<div class="two" style="margin-top:8px"><div class="w"><h4>足りないところ</h4><p>${esc(r.lack)}</p></div></div>`}
+   <p class="lead" style="font-size:.95rem;margin-top:14px">こう言えば もっと伝わる</p><p class="better">${esc(r.better)}</p>
+   <div style="margin-top:12px">${r.axes.map(a=>`<div class="ax"><b>${esc(a.name)}</b><span class="lv ${a.level}">${LV[a.level]||""} ${fmt(a.points)}/${a.max}</span>${a.evidence?`<br><span class="note">「${esc(a.evidence)}」</span>`:""}<br><span class="note">${esc(a.reason)}</span></div>`).join("")}
+   ${r.penalties.length?r.penalties.map(p=>`<div class="ax"><b>${esc(p.name)}</b><span class="lv none">${p.points}</span><br><span class="note">「${esc(p.evidence)}」</span></div>`).join(""):""}</div>
+   </div>`;
+  document.getElementById("one").insertAdjacentHTML("beforeend",`<div class="card"><p class="lead" style="font-size:.95rem">この診断の3段</p>${map(2,"次はここ")}
+   <p>5つの場面すべてに自分の言葉で答えると AIが7つの力ごとに分析します。</p>
+   <a class="go" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://mendomilab.com/ja/play/stance/">フル版をはじめる（約10分）</a></div>`);
+}
+intro();
+})();
+</script>
+</body>
+</html>
