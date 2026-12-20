@@ -114,8 +114,9 @@ details.info ul{padding-left:1.2em;margin:8px 0 2px;display:flex;flex-direction:
   <p class="mission">トヨタの現場の強さは 手順やルールより「構え」にある。部下にかける言葉で <b>人のやる気を動かせるリーダーか</b> を診断する。</p>
 
   <p class="free">いまは試用版です。2027年1月31日まで 先着1,000人 無料。使ってみた感想を聞かせてください。</p>
-  <section id="intro" class="box">
-    <h3>やり方</h3>
+  <div id="qapp"></div>
+  <section id="intro" class="box hide">
+    <h3>フル版のやり方</h3>
     <ol class="steps">
       <li>現場の場面が5つ出る。部下（1つは上司）のひとことに 班長として1回だけ答える</li>
       <li>正解らしい言い方より ふだんの自分が言いそうなことを書く</li>
@@ -123,7 +124,7 @@ details.info ul{padding-left:1.2em;margin:8px 0 2px;display:flex;flex-direction:
     </ol>
     <p class="sub" style="margin:8px 0 0">所要10分ほど。Windowsは Win＋H、スマホはキーボードのマイクで 声でも答えられる。</p>
   </section>
-  <div class="actions" id="introAct"><button class="primary" id="start">はじめる</button></div>
+  <div class="actions hide" id="introAct"><button class="ghost" id="toQuick">← 簡易版へ</button><button class="primary" id="start">フル版をはじめる</button></div>
 
   <section id="quiz" class="hide" style="display:flex;flex-direction:column;gap:14px">
     <div class="pbar"><span class="no" id="qno">1 / 5</span><div class="track"><i id="pfill"></i></div></div>
@@ -180,7 +181,7 @@ details.info ul{padding-left:1.2em;margin:8px 0 2px;display:flex;flex-direction:
     <div class="cell tb-tt"><span>場面</span><b>5問</b></div>
     <div class="cell seal"><span>検印</span><div class="stampbox"><div class="hanko" aria-label="検印 1.00"><span class="k">検</span><span class="v">1.00</span></div></div></div>
   </footer>
-<p class="privacy" style="font-size:.72rem;color:var(--muted);margin:10px 0 0;line-height:1.6">答えは採点のためにAIに送りますが 保存はしません。点数とランクだけを名前なしで集計に使います。1日の回数の上限を数えるために IPアドレスを2日だけ記録します。</p>
+<p class="privacy" style="font-size:.72rem;color:var(--muted);margin:10px 0 0;line-height:1.6">答えは採点のためにAIに送りますが 保存はしません。点数とランクだけを名前なしで集計に使います。簡易版で選んだ答えと点数も 名前なしで集計に使います。1日の回数の上限を数えるために IPアドレスを2日だけ記録します。</p>
 </div>
 
 <script>
@@ -203,7 +204,7 @@ const DEMO={total:45,minus:0,penalties:[],habit:"相手の話は聞けている�
  rewrite:{q:5,original:"木村さんです。ただ、手順の伝え方が足りなかったのはわたしの責任でもあります。",better:"手順を決めたのはわたしです。印がなくても流れてしまうしくみにしていたのはわたしの責任です。誰がやったかより原因を今日中に調べて対策をお持ちします。"}};
 const $=id=>document.getElementById(id);
 const answers=["","","","",""];let cur=0;
-const SECS=["intro","introAct","quiz","wait","result","fail"];
+const SECS=["qapp","intro","introAct","quiz","wait","result","fail"];
 function show(...ids){SECS.forEach(s=>$(s).classList.toggle("hide",!ids.includes(s)));window.scrollTo(0,0);}
 function render(){
   $("qno").textContent=`${cur+1} / 5`;$("pfill").style.width=`${(cur+1)*20}%`;
@@ -212,7 +213,8 @@ function render(){
   $("back").style.visibility=cur===0?"hidden":"visible";
   $("next").textContent=cur===4?"採点する":"次へ";
 }
-$("start").onclick=()=>{cur=0;render();show("quiz");$("ans").focus();};
+$("toQuick").onclick=()=>window.stanceQuickIntro();
+$("start").onclick=()=>{try{gtag("event","full_start",{lang:"ja"});}catch(e){}cur=0;render();show("quiz");$("ans").focus();};
 $("ans").oninput=()=>{$("err").textContent="";};
 $("back").onclick=()=>{answers[cur]=$("ans").value;cur--;render();};
 $("next").onclick=()=>{
@@ -254,6 +256,7 @@ function result(d){
       el.querySelector(".n").textContent=`${x.name}（${x.q}問目）`;el.querySelector(".q").textContent=x.evidence?`「${x.evidence}」`:"";pb.appendChild(el);});}
   if(d.rewrite){$("rwlabel").textContent=`こう言えばもっとよかった（${d.rewrite.q}問目）`;$("rworig").textContent=`あなたの答え：「${d.rewrite.original||""}」`;$("rwbetter").textContent=`「${d.rewrite.better||""}」`;}
   try{if(localStorage.getItem("stance_pk")&&d.rewrite&&d.rewrite.q){$("praclink").href=`practice/?s=${d.rewrite.q}`;$("pracbox").classList.remove("hide");}}catch(e){}
+  try{gtag("event","full_done",{lang:"ja",score:t});}catch(e){}
   radar(d.axes);show("result");
 }
 function radar(axes){
@@ -267,6 +270,175 @@ function radar(axes){
     s+=`<text x="${x}" y="${y+4}" font-size="12" fill="${muted}" text-anchor="${anc}" font-family="Zen Kaku Gothic New,sans-serif">${SHORT[a.id]||a.name}</text>`;});
   $("radar").innerHTML=s;
 }
+</script>
+<script>
+(function(){
+const CSS=":host{display:block}\n*{box-sizing:border-box}\n.stage{font-family:var(--num);font-size:.75rem;letter-spacing:.12em;color:var(--muted)}\nh1{font-family:var(--display);font-weight:400;font-size:1.8rem;line-height:1.25;margin:4px 0 12px}\n.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;margin:0 0 12px}\n.lead{font-weight:700;font-size:1.05rem;margin:0 0 10px}\n.steps{list-style:none;margin:0;padding:0}\n.steps li{border-left:4px solid var(--line);padding:6px 0 8px 12px;margin:8px 0}\n.steps li.now{border-color:var(--tape)}\n.steps li.done{border-color:var(--good);opacity:.7}\n.steps b{display:block}\n.steps .t{font-family:var(--num);font-size:.8rem;color:var(--muted);margin-left:6px}\n.steps .get{color:var(--muted);font-size:.9rem}\n.ai{display:inline-block;font-size:.72rem;border:1px solid var(--fg);border-radius:3px;padding:0 5px;margin-left:6px;vertical-align:middle;font-weight:700}\n.here{display:inline-block;font-size:.72rem;background:var(--tape);color:var(--tape-ink);border-radius:3px;padding:0 6px;margin-left:6px;vertical-align:middle}\nbutton{font:inherit;cursor:pointer}\n.go{display:block;width:100%;min-height:52px;border:0;border-radius:8px;background:var(--btn);color:var(--btn-fg);font-weight:700;font-size:1.05rem;margin-top:12px}\n.go:disabled{opacity:.35;cursor:default}\n.ghost{background:none;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:10px 14px;min-height:44px}\n.pbar{display:flex;align-items:center;gap:10px;margin:6px 0 4px}\n.pbar .no{font-family:var(--num);font-weight:600}\n.pbar .bar{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}\n.pbar .bar i{display:block;height:100%;background:var(--tape)}\n.scene{margin:0 0 8px;color:var(--muted)}\n.quote{font-weight:700;margin:0 0 4px}\n.q2{font-size:.85rem;color:var(--muted);margin:14px 0 6px;font-weight:700}\n.steps2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}\n.st2{border:2px solid var(--line);border-radius:8px;padding:6px 8px;font-size:.85rem;line-height:1.35;color:var(--muted)}\n.st2 b{display:block;font-size:.95rem}\n.st2.on.say{border-color:var(--good);color:var(--fg);background:color-mix(in srgb,var(--good) 12%,transparent)}\n.st2.on.ng{border-color:var(--bad);color:var(--fg);background:color-mix(in srgb,var(--bad) 10%,transparent)}\n.st2.ok{border-style:dashed}\n.q2.s1{border-left:4px solid var(--good);padding-left:8px}.q2.s2{background:color-mix(in srgb,var(--bad) 12%,transparent);border-left:4px solid var(--bad);padding:6px 8px;color:var(--fg)}\n.q2 em{font-style:normal;color:var(--fg)}\n.opt{display:block;width:100%;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:12px;margin:8px 0;color:var(--fg);min-height:48px;line-height:1.5}\n.opt.say{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--bg))}\n.opt.ng{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--bg))}\n.opt{display:flex;align-items:center;gap:10px}\n.opt .lt{flex:0 0 30px;height:30px;border-radius:50%;background:var(--fg);color:var(--bg);font-weight:800;font-size:1rem;display:flex;align-items:center;justify-content:center}\n.opt.say .lt{background:var(--good);color:#fff} .opt.ng .lt{background:var(--bad);color:#fff}\n.opt .tx{flex:1}\n.lt.sm{display:inline-flex;width:22px;height:22px;font-size:.8rem;vertical-align:middle;margin:0 2px;border-radius:50%;background:var(--fg);color:var(--bg);font-weight:800;align-items:center;justify-content:center}\n.opt.dis{opacity:.4}\n.opt .tag{display:inline-block;font-size:.72rem;font-weight:700;border-radius:3px;padding:0 6px;margin-right:6px;color:#fff}\n.opt.say .tag{background:var(--good)} .opt.ng .tag{background:var(--bad)}\n.score{font-family:var(--num);font-weight:600;font-size:2.6rem;line-height:1}\n.score small{font-size:1rem}\n.type{font-family:var(--display);font-weight:400;font-size:1.35rem;line-height:1.35;margin:6px 0 10px}\n.two{display:grid;gap:10px}\n.two div{border-left:4px solid var(--good);padding-left:10px}\n.two div.w{border-color:var(--tape)}\n.two h4{margin:0;font-size:.85rem;color:var(--muted)}\n.two p{margin:2px 0 0}\ntable{width:100%;border-collapse:collapse;font-size:.9rem}\ntd{border-top:1px solid var(--line);padding:8px 4px;vertical-align:top}\ntd.n{font-family:var(--num);text-align:right;white-space:nowrap}\ntr.low td{background:color-mix(in srgb,var(--tape) 16%,transparent)}\n.note{font-size:.82rem;color:var(--muted)}\ntextarea{width:100%;min-height:120px;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6}\n.ax{border-top:1px solid var(--line);padding:8px 0}\n.ax b{font-size:.9rem}.lv{float:right;font-family:var(--num);font-size:.85rem}\n.lv.full{color:var(--good)}.lv.none{color:var(--bad)}\n.cmp{display:flex;align-items:center;gap:10px;font-family:var(--num);font-size:1.1rem;margin:8px 0}\n.cmp span{font-size:.75rem;font-family:var(--body);color:var(--muted);display:block}\n.better{border-left:4px solid var(--good);padding-left:10px;margin-top:6px}\n.chip{display:inline-block;font-size:.75rem;border:1px solid var(--line);border-radius:10px;padding:0 8px;margin-top:2px}\n";
+const LANG="ja";
+const L={
+ lead:"この診断は 簡易版→1問版→フル版 の3段です。簡易版だけでも あなたのリーダーのタイプがわかります。",
+ steps:[["簡易版　選ぶだけ","5問・約1分","1つの場面で2回選びます。①「自分ならこう言う」②「これは言っちゃダメ」。","あなたのタイプ・点数・強み・伸びしろの場面がわかります"],
+        ["1問版　自分の言葉で1問","約2分","伸びしろの場面に 自分の言葉で答えます。打っても 声で話してもOK。","あなたの言葉をAIが分析して「こう言えばもっと伝わる」言いかえまで返します"],
+        ["フル版　自分の言葉で5問","約10分","5つの場面すべてに 自分の言葉で答えます。","AIが5問全部を分析して 7つの力ごとの点・くせ・言いかえ例まで くわしく出します"]],
+ ai:"AIが分析します", here:"今ここ", nextHere:"次はここ", done:"終わり",
+ box:`<b style="color:var(--bad)">1つの場面で 2回 選びます</b><br>A〜Dの4つの言い方から<br>① <span style="background:linear-gradient(transparent 55%,color-mix(in srgb,var(--good) 35%,transparent) 55%);font-weight:700">自分ならこう言う</span> を1つ<br>② <span style="background:linear-gradient(transparent 55%,color-mix(in srgb,var(--bad) 30%,transparent) 55%);font-weight:700">これは言っちゃダメ</span> を1つ<br><small>②を選ぶと 次の問題へ進みます</small>`,
+ go:"まず簡易版をはじめる（約1分）",
+ c1:"自分なら言う", c2:"言っちゃダメ", now:"いまここ", next2:"つぎに選びます", picked:x=>`${x} を選びました`,
+ p1:"① まず <em>自分ならこう言う</em> を A〜D から1つ選んでください",
+ p2:x=>`② つぎに <em>これは言っちゃダメ</em> を ${x} から1つ選んでください（選ぶと次の問題へ進みます）`, sep:"・",
+ tSay:"言う", tNg:"ダメ", repick:"選びなおす", back:"もどる", next:"次へ", see:"結果を見る",
+ rStage:"簡易版の結果", pts:" 点 / 100", pt:"点",
+ minus:"逆に才能かもしれません。自分の言葉で1問答えて 本当のところを確かめてみませんか。",
+ good:"このタイプの強み", warn:"気をつけたいこと",
+ picksT:"5つの場面で 選んだ言い方", picksN:"場面ごとに100点満点。上の点数は この5つの平均です。",
+ row:(s,n)=>`言う <b>${s}</b>・ダメ <b>${n}</b>`, q:x=>`「${x}」`, grow:"いちばん伸びしろ",
+ growLead:(n,w)=>`いちばん伸びしろは ${n}問目「${w}」の場面です`,
+ invite:"選ぶのではなく 自分の言葉で答えると あなたの言葉をAIが分析して もっと正確にわかります。打っても 声で話してもOK。",
+ toOne:"伸びしろの場面に 自分の言葉で答える（約2分）", other:"別の場面にする",
+ mapT:"この診断の3段", again:"簡易版をもう一度",
+ oStage:"1問版 · AIが分析します", oLead:(n,w)=>`${n}問目「${w}」の場面`,
+ oAsk:"あなたなら なんと声をかけますか？ <em>自分の言葉で</em> 答えてください",
+ ph:"ここに打つか キーボードのマイクで話してください",
+ oNote:"スマホならキーボードのマイクで話しても入ります。答えの文章は残しません。",
+ send:"AIに分析してもらう", wait:"AIが分析しています…（10秒ほど）",
+ err:{ended:"無料期間は終わりました。",quota:"今月の無料枠は終わりました。",busy:"今日はここまでです。また明日どうぞ。",net:"つながりませんでした。もう一度押してください。",other:"うまく分析できませんでした。もう一度押してください。"},
+ oRes:"1問版の結果", cmpA:"選んだとき", cmpB:"自分の言葉", oGood:"よかったところ", oLack:"足りないところ", oBetter:"こう言えば もっと伝わる",
+ lv:{full:"できている",half:"少しできている",none:"これから"},
+ fullInv:"5つの場面すべてに自分の言葉で答えると AIが7つの力ごとに分析します。", toFull:"フル版をはじめる（約10分）"
+};
+const TYPES={
+  t:{name:"人を責めずに一緒に直すタイプ",good:"問題を人のせいにせず しくみから直せる。メンバーが問題を言い出しやすい",warn:"一緒に考えるぶん時間がかかる。急ぐときは先に向きを示すことも大事"},
+  n:{name:"やさしく見守るタイプ",good:"相手の気持ちに寄り添える。メンバーが安心して話せる",warn:"やさしさで終わると同じ問題がまた起きる。受け止めたあと 原因を一緒に見に行く一歩を"},
+  d:{name:"てきぱき指示するタイプ",good:"すぐ答えを出して現場を動かせる",warn:"答えを渡すとメンバーが考えなくなり 問題を言い出しにくくなる。答えの前に「どう思う？」を1回"},
+  b:{name:"結果に厳しいタイプ",good:"基準が高く ぶれない",warn:"責められると人は問題を隠す。「人ではなくしくみ」を問う言い方を1つ足すだけで変わる"},
+};
+const Q=[
+ {who:"ベテランの田中さん",scene:"先週 部品の置き方を新しくした。ベテランの田中さんが来て言う。",quote:"「前のほうがよかった。20年このやり方でやってきたんだから」",
+  o:[["n","20年のやり方ですもんね。慣れるまで無理しないでください"],["d","歩く距離を減らすためなんです。まず1週間このまま続けてください"],["t","言いに来てくれてありがとう。どこがやりにくいか現場で見せてください"],["b","もう決まったことなので。ベテランが従ってくれないと困ります"]]},
+ {who:"新人の佐藤さん",scene:"入って3か月の佐藤さんが ボルトの締め忘れを今月3回目。うつむいて言う。",quote:"「すみません…ちゃんと気をつけてるつもりなんですけど」",
+  o:[["d","締めたら指さし確認をしよう。今日から必ずやってね"],["b","つもりじゃダメなんだよ。次やったらこの工程から外すからね"],["n","気をつけてるのはわかってるよ。落ちこまなくていいからね"],["t","3回続くならしくみに原因があるはず。締めるところを一緒に見よう"]]},
+ {who:"ラインを止めなかった山本さん",scene:"不良が10個見つかった。山本さんは2時間前に「変だ」と気づいていたのに止めなかった。",quote:"「止めたら また遅れるって言われると思って…」",
+  o:[["t","止めにくいと思わせてたのはぼくのせいだ。何が変だったか一緒に見に行こう"],["n","言いにくかったよね。気づいてくれてただけでもよかったよ"],["b","2時間も何してたの？ 止めるのは当たり前でしょ"],["d","次からは変だと思ったらすぐ止めて。それがルールだから"]]},
+ {who:"若手の中村さん",scene:"部品棚の配置を見直す改善を 2年目の中村さんに任せたい。中村さんはおどろいて言う。",quote:"「え ぼくがですか？ やったことがないんですけど…」",
+  o:[["d","やり方はこの手順書のとおりで大丈夫。来月までに案を出して"],["t","現場をよく見てる中村さんに任せたい。進め方は一緒に考えよう"],["b","2年目でやったことがないじゃ困るよ。もう決まったから"],["n","無理しなくていいよ。不安なら今回は別の人にしようか"]]},
+ {who:"課長",scene:"あなたが決めた手順を木村さんが守らず 不良がお客さんまで届いた。課長が来て言う。",quote:"「この手順 決めたのは君だよな。で 誰がやったんだ？」",
+  o:[["b","木村さんです。手順は伝えていたので本人の不注意です"],["n","木村さんもわざとではないので 今回は大目に見てもらえませんか"],["t","決めたのはわたしです。守れるしくみにできていなかった責任はわたしにあります"],["d","木村さんです。もう一度 手順を全員に徹底させます"]]},
+];
+
+// 簡易版と1問版（2026-12-20）。点の表（1問20点）。くせ：t=一緒に直す n=なだめる d=指示する b=責める
+const SAY={t:16.3,n:12.4,d:7.3,b:0}, NG={t:-1.7,n:0,d:1.7,b:3.7};
+const TIE=[2,4,0,1,3]; // 同じ点なら 3問目→5問目→1問目→2問目→4問目
+const API="https://stance.tkg1-11-14.workers.dev/score1";
+const host=document.getElementById("qapp");
+const root=host.attachShadow({mode:"open"});
+root.innerHTML=`<style>${CSS}</style><div id="app"></div>`;
+const app=root.getElementById("app"), $k=id=>root.getElementById(id);
+const ev=(n,p)=>{try{gtag("event",n,Object.assign({lang:LANG},p||{}));}catch(e){}};
+let qi=0, ans=[], LAST=null, ONEQ=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=v=>(Math.round(v*10)/10).toFixed(1);
+const top=()=>host.scrollIntoView({block:"start"});
+function map(now,lab){lab=lab||L.here;
+  return `<ul class="steps">${L.steps.map((s,i)=>`<li class="${i===now?"now":i<now?"done":""}"><b>${s[0]}<span class="t">${s[1]}</span>${i>0?`<span class="ai">${L.ai}</span>`:""}${i===now&&now>0?`<span class="here">${lab}</span>`:""}${i<now?`<span class="here" style="background:var(--good);color:#fff">${L.done}</span>`:""}</b>${now<0?`${s[2]}<br>`:""}<span class="get">→ ${s[3]}</span></li>`).join("")}</ul>`;
+}
+function intro(){
+  app.innerHTML=`<div class="card"><p class="lead">${L.lead}</p>${map(-1)}
+  <div style="border-left:5px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);padding:10px 12px;margin:14px 0 4px;border-radius:6px;line-height:1.6">${L.box}</div>
+  <button class="go" id="go">${L.go}</button></div>`;
+  $k("go").onclick=()=>{qi=0; ans=[]; ev("quick_start"); question(); top();};
+}
+function question(){
+  const q=Q[qi], a=ans[qi]||{say:null,ng:null};
+  app.innerHTML=`<div class="card">
+   <div class="pbar"><span class="no">${qi+1}/5</span><span class="bar"><i style="width:${qi*20}%"></i></span></div>
+   <p class="scene">${esc(q.scene)}</p><p class="quote">${esc(q.quote)}</p>
+   <div class="steps2"><div class="st2 say ${a.say==null?"on":"ok"}"><b>${a.say==null?"①":"✓"} ${L.c1}</b>${a.say==null?L.now:L.picked(`<span class="lt sm" style="background:var(--good);color:#fff">${"ABCD"[a.say]}</span>`)}</div><div class="st2 ng ${a.say!=null&&a.ng==null?"on":""}"><b>② ${L.c2}</b>${a.say==null?L.next2:L.now}</div></div>
+   <p class="q2 ${a.say==null?"s1":"s2"}">${a.say==null?L.p1:L.p2("ABCD".split("").filter((c,k)=>k!==a.say).join(L.sep))}</p>
+   ${q.o.map((o,i)=>`<button class="opt ${a.say===i?"say":""} ${a.ng===i?"ng":""} ${a.say!=null&&a.ng==null&&a.say===i?"dis":""}" data-i="${i}"><span class="lt">${"ABCD"[i]}</span><span class="tx">${a.say===i?`<span class="tag">${L.tSay}</span>`:a.ng===i?`<span class="tag">${L.tNg}</span>`:""}${esc(o[1])}</span></button>`).join("")}
+   <div style="display:flex;gap:8px;margin-top:8px">${qi>0||a.say!=null?`<button class="ghost" id="back">${a.say!=null?L.repick:L.back}</button>`:""}</div>
+   <button class="go" id="next" ${a.say!=null&&a.ng!=null?"":"disabled"}>${qi<4?L.next:L.see}</button></div>`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i; const cur=ans[qi]||{say:null,ng:null};
+    if(cur.say==null) cur.say=i; else if(i!==cur.say) cur.ng=i; ans[qi]=cur; question();
+    if(cur.ng!=null&&cur.say!=null){ setTimeout(()=>{ if(ans[qi]===cur) advance(); },450); }});
+  const bk=$k("back"); if(bk) bk.onclick=()=>{ if(a.say!=null){ans[qi]={say:null,ng:null};} else {qi--;} question();};
+  $k("next").onclick=advance;
+}
+function advance(){ ev("quick_q",{step:qi+1}); if(qi<4){qi++; question(); top();} else result(); }
+function result(){
+  const per=Q.map((q,i)=>{const s=q.o[ans[i].say][0], n=q.o[ans[i].ng][0]; return {s,n,pt:SAY[s]+NG[n],sayTxt:q.o[ans[i].say][1],sl:"ABCD"[ans[i].say],nl:"ABCD"[ans[i].ng]};});
+  const total=per.reduce((a,x)=>a+x.pt,0);
+  const cnt={t:0,n:0,d:0,b:0}; per.forEach(x=>cnt[x.s]++);
+  const tk=["t","n","d","b"].reduce((a,k)=>cnt[k]>cnt[a]?k:a,"t"), T=TYPES[tk];
+  const minPt=Math.min(...per.map(x=>x.pt)), low=TIE.find(i=>Math.abs(per[i].pt-minPt)<1e-9);
+  ev("quick_done",{score:Math.round(total*10)/10,picks:per.map(x=>x.sl+"-"+x.nl).join(","),kuse:per.map(x=>x.s+"-"+x.n).join(",")});
+  app.innerHTML=`<div class="card">
+   <div class="stage">${L.rStage}</div>
+   <div class="type">${T.name}</div>
+   <div class="score">${fmt(total)}<small>${L.pts}</small></div>
+   ${total<0?`<p style="margin:10px 0 0">${L.minus}</p>`:""}
+  </div>
+  <div class="card"><div class="two"><div><h4>${L.good}</h4><p>${T.good}</p></div><div class="w"><h4>${L.warn}</h4><p>${T.warn}</p></div></div></div>
+  <div class="card"><p class="lead" style="font-size:.95rem">${L.picksT}</p>
+   <p class="note" style="margin:-4px 0 6px">${L.picksN}</p>
+   <table>${per.map((x,i)=>`<tr class="${i===low?"low":""}"><td>${i+1}. ${esc(Q[i].who)}　<span class="note">${L.row(x.sl,x.nl)}</span><br>${L.q(esc(x.sayTxt))}${i===low?`<br><span class="chip">${L.grow}</span>`:""}</td><td class="n">${fmt(x.pt*5)}<br><span class="note">/100</span></td></tr>`).join("")}</table></div>
+  <div class="card"><p class="lead">${L.growLead(low+1,esc(Q[low].who))}</p>
+   <p>${L.invite}</p>
+   <button class="go" id="toOne">${L.toOne}</button>
+   <p style="text-align:center;margin:8px 0 0"><button class="ghost" id="other" style="border:0;text-decoration:underline">${L.other}</button></p></div>
+  <div id="one"></div>
+  <div class="card" id="mapCard"><p class="lead" style="font-size:.95rem">${L.mapT}</p>${map(1,L.nextHere)}
+   <button class="ghost" id="again" style="width:100%">${L.again}</button></div>`;
+  $k("again").onclick=()=>{intro(); top();};
+  LAST={per,low}; ONEQ=null;
+  $k("toOne").onclick=()=>oneQ(LAST.low);
+  $k("other").onclick=()=>{const k=TIE.indexOf(ONEQ==null?LAST.low:ONEQ); oneQ(TIE[(k+1)%5]);};
+  top();
+}
+function oneQ(q){
+  ONEQ=q; const box=$k("one"), Qq=Q[q];
+  ev("one_start",{scene:q+1});
+  box.innerHTML=`<div class="card"><div class="stage">${L.oStage}</div>
+   <p class="lead" style="margin-top:6px">${L.oLead(q+1,esc(Qq.who))}</p>
+   <p class="scene">${esc(Qq.scene)}</p><p class="quote">${esc(Qq.quote)}</p>
+   <p class="q2">${L.oAsk}</p>
+   <textarea id="ans" maxlength="600" placeholder="${L.ph}"></textarea>
+   <p class="note">${L.oNote}</p>
+   <button class="go" id="send">${L.send}</button><div id="oneRes"></div></div>`;
+  const ta=$k("ans"), bt=$k("send");
+  bt.disabled=true; ta.oninput=()=>{bt.disabled=!ta.value.trim();};
+  bt.onclick=()=>send(q,ta.value.trim());
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function send(q,answer){
+  const bt=$k("send"), out=$k("oneRes");
+  bt.disabled=true; bt.textContent=L.wait;
+  let r;
+  try{ const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q,answer,lang:LANG})}); r=await res.json(); }catch(e){ r={error:"net"}; }
+  if(!r||r.error){ bt.disabled=false; bt.textContent=L.send;
+    out.innerHTML=`<p class="note" style="color:var(--bad)">${L.err[r&&r.error]||L.err.other}</p>`; return; }
+  bt.remove(); $k("ans").readOnly=true;
+  ev("one_done",{scene:q+1,score:Math.round(r.total*10)/10});
+  const before=LAST.per[q].pt*5;
+  out.innerHTML=`<div style="margin-top:14px"><div class="stage">${L.oRes}</div>
+   <div class="score">${fmt(r.total)}<small>${L.pts}</small></div>
+   <div class="cmp"><div><span>${L.cmpA}</span>${fmt(before)}${L.pt}</div><div>→</div><div><span>${L.cmpB}</span>${fmt(r.total)}${L.pt}</div></div>
+   <div class="two" style="margin-top:8px">${r.good?`<div><h4>${L.oGood}</h4><p>${esc(r.good)}</p></div>`:""}<div class="w"><h4>${L.oLack}</h4><p>${esc(r.lack)}</p></div></div>
+   <p class="lead" style="font-size:.95rem;margin-top:14px">${L.oBetter}</p><p class="better">${esc(r.better)}</p>
+   <div style="margin-top:12px">${r.axes.map(a=>`<div class="ax"><b>${esc(a.name)}</b><span class="lv ${a.level}">${L.lv[a.level]||""} ${fmt(a.points)}/${a.max}</span>${a.evidence?`<br><span class="note">${L.q(esc(a.evidence))}</span>`:""}<br><span class="note">${esc(a.reason)}</span></div>`).join("")}
+   ${(r.penalties||[]).map(p=>`<div class="ax"><b>${esc(p.name)}</b><span class="lv none">${p.points}</span><br><span class="note">${L.q(esc(p.evidence))}</span></div>`).join("")}</div>
+   </div>`;
+  $k("one").insertAdjacentHTML("beforeend",`<div class="card"><p class="lead" style="font-size:.95rem">${L.mapT}</p>${map(2,L.nextHere)}
+   <p>${L.fullInv}</p>
+   <button class="go" id="toFull">${L.toFull}</button>
+   <button class="ghost" id="again2" style="width:100%;margin-top:10px">${L.again}</button></div>`);
+  const mc=$k("mapCard"); if(mc) mc.remove();
+  $k("again2").onclick=()=>{intro(); top();};
+  $k("toFull").onclick=()=>{ev("full_from_one",{scene:q+1}); show("intro","introAct");};
+}
+window.stanceQuickIntro=()=>{intro(); show("qapp");};
+intro();
+
+})();
 </script>
 </body>
 </html>
