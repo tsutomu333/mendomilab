@@ -278,7 +278,7 @@ const CSS=":host{display:block}\n*{box-sizing:border-box}\n.stage{font-family:va
 const LANG="ja";
 const BASE="https://mendomilab.com/ja/play/stance/";
 const L={
- copied:"文をコピーしました。LinkedInの投稿画面で 貼りつけてください。", share:"LinkedInでシェア", shareText:(n,s,u)=>`人を動かすリーダー診断をやってみた。\n結果は「${n}」で${s}点。\n5つの現場の場面で 部下にどう声をかけるかを選ぶだけ。1分でできます。\nあなたは何点？\n${u}`,
+ copied:"文をコピーしました。LinkedInの「投稿でシェア」を選んで 投稿画面に貼りつけてください。", share:"LinkedInでシェア", shareText:(n,s,u)=>`人を動かすリーダー診断をやってみた。\n結果は「${n}」で${s}点。\n5つの現場の場面で 部下にどう声をかけるかを選ぶだけ。1分でできます。\nあなたは何点？\n${u}`,
  lead:"この診断は 簡易版→1問版→フル版 の3段です。簡易版だけでも あなたのリーダーのタイプがわかります。",
  steps:[["簡易版　選ぶだけ","5問・約1分","1つの場面で2回選びます。①「自分ならこう言う」②「これは言っちゃダメ」。","あなたのタイプ・点数・強み・伸びしろの場面がわかります"],
         ["1問版　自分の言葉で1問","約2分","伸びしろの場面に 自分の言葉で答えます。打っても 声で話してもOK。","あなたの言葉をAIが分析して「こう言えばもっと伝わる」言いかえまで返します"],
@@ -398,9 +398,9 @@ function result(){
     const url=BASE+"r/"+tk+"/", text=L.shareText(T.name,fmt(total).replace("-","−"),url);
     const mobile=/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.share;
     ev("share_linkedin",{type:tk,score:Math.round(total*10)/10,how:mobile?"sheet":"copy"});
-    if(mobile){ try{ await navigator.share({text}); }catch(e){} return; }
-    try{ await navigator.clipboard.writeText(text); }catch(e){}
     const n=$k("liNote"); n.textContent=L.copied; n.style.display="block";
+    try{ navigator.clipboard.writeText(text).catch(()=>{}); }catch(e){}
+    if(mobile){ try{ await navigator.share({url}); }catch(e){} return; }
     window.open("https://www.linkedin.com/sharing/share-offsite/?url="+encodeURIComponent(url),"_blank","noopener");
   };
   LAST={per,low}; ONEQ=null;
