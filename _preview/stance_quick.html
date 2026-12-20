@@ -47,6 +47,7 @@ button{font:inherit;cursor:pointer}
 .scene{margin:0 0 8px;color:var(--muted)}
 .quote{font-weight:700;margin:0 0 4px}
 .q2{font-size:.85rem;color:var(--muted);margin:14px 0 6px;font-weight:700}
+.q2.s1{border-left:4px solid var(--good);padding-left:8px}.q2.s2{background:color-mix(in srgb,var(--bad) 12%,transparent);border-left:4px solid var(--bad);padding:6px 8px;color:var(--fg)}
 .q2 em{font-style:normal;color:var(--fg)}
 .opt{display:block;width:100%;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:12px;margin:8px 0;color:var(--fg);min-height:48px;line-height:1.5}
 .opt.say{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--bg))}
@@ -83,7 +84,7 @@ textarea{width:100%;min-height:120px;margin-top:8px;padding:12px;border:1px soli
   <div class="stage">TSK-S01 · 人を動かすリーダー診断（確認用）</div>
   <h1>人を動かす<br>リーダー診断</h1>
   <div id="app"></div>
-  <p class="note" style="margin-top:24px">確認用のページです。1問版・フル版のボタンはまだつながっていません。</p>
+  <p class="note" style="margin-top:24px">確認用のページです。</p>
 </div>
 <script>
 (function(){
@@ -129,12 +130,13 @@ function question(){
   app.innerHTML=`<div class="card">
    <div class="pbar"><span class="no">${qi+1}/5</span><span class="bar"><i style="width:${qi*20}%"></i></span></div>
    <p class="scene">${esc(q.scene)}</p><p class="quote">${esc(q.quote)}</p>
-   <p class="q2">${a.say==null?"① <em>自分ならこう言う</em> を1つ選んでください":"② <em>これは言っちゃダメ</em> を1つ選んでください"}</p>
+   <p class="q2 ${a.say==null?"s1":"s2"}">${a.say==null?"① まず <em>自分ならこう言う</em> を1つ選んでください":"② つぎに <em>これは言っちゃダメ</em> を1つ選んでください（選ぶと次の問題へ進みます）"}</p>
    ${q.o.map((o,i)=>`<button class="opt ${a.say===i?"say":""} ${a.ng===i?"ng":""} ${a.say!=null&&a.ng==null&&a.say===i?"dis":""}" data-i="${i}">${a.say===i?'<span class="tag">言う</span>':a.ng===i?'<span class="tag">ダメ</span>':""}${esc(o[1])}</button>`).join("")}
    <div style="display:flex;gap:8px;margin-top:8px">${qi>0||a.say!=null?`<button class="ghost" id="back">${a.say!=null?"選びなおす":"もどる"}</button>`:""}</div>
    <button class="go" id="next" ${a.say!=null&&a.ng!=null?"":"disabled"}>${qi<4?"次へ":"結果を見る"}</button></div>`;
   app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i; const cur=ans[qi]||{say:null,ng:null};
-    if(cur.say==null) cur.say=i; else if(i!==cur.say) cur.ng=i; ans[qi]=cur; question();});
+    if(cur.say==null) cur.say=i; else if(i!==cur.say) cur.ng=i; ans[qi]=cur; question();
+    if(cur.ng!=null&&cur.say!=null){ setTimeout(()=>{ if(ans[qi]===cur){ if(qi<4){qi++; question(); window.scrollTo(0,0);} else result(); } },450); }});
   const bk=document.getElementById("back"); if(bk) bk.onclick=()=>{ if(a.say!=null){ans[qi]={say:null,ng:null};} else {qi--;} question();};
   document.getElementById("next").onclick=()=>{ if(qi<4){qi++; question();} else result(); };
 }
