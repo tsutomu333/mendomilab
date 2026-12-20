@@ -278,7 +278,7 @@ const CSS=":host{display:block}\n*{box-sizing:border-box}\n.stage{font-family:va
 const LANG="ja";
 const BASE="https://mendomilab.com/ja/play/stance/";
 const L={
- share:"LinkedInでシェア", shareText:(n,s,u)=>`人を動かすリーダー診断をやってみた。\n結果は「${n}」で${s}点。\n5つの現場の場面で 部下にどう声をかけるかを選ぶだけ。1分でできます。\nあなたは何点？\n${u}`,
+ copied:"文をコピーしました。LinkedInの投稿画面で 貼りつけてください。", share:"LinkedInでシェア", shareText:(n,s,u)=>`人を動かすリーダー診断をやってみた。\n結果は「${n}」で${s}点。\n5つの現場の場面で 部下にどう声をかけるかを選ぶだけ。1分でできます。\nあなたは何点？\n${u}`,
  lead:"この診断は 簡易版→1問版→フル版 の3段です。簡易版だけでも あなたのリーダーのタイプがわかります。",
  steps:[["簡易版　選ぶだけ","5問・約1分","1つの場面で2回選びます。①「自分ならこう言う」②「これは言っちゃダメ」。","あなたのタイプ・点数・強み・伸びしろの場面がわかります"],
         ["1問版　自分の言葉で1問","約2分","伸びしろの場面に 自分の言葉で答えます。打っても 声で話してもOK。","あなたの言葉をAIが分析して「こう言えばもっと伝わる」言いかえまで返します"],
@@ -379,7 +379,8 @@ function result(){
    <div class="type">${T.name}</div>
    <div class="score">${fmt(total)}<small>${L.pts}</small></div>
    ${total<0?`<p style="margin:10px 0 0">${L.minus}</p>`:""}
-   <a class="go" id="liShare" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:#0A66C2;color:#fff" href="https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(L.shareText(T.name,fmt(total).replace("-","−"),BASE+"r/"+tk+"/"))}"><b style="background:#fff;color:#0A66C2;border-radius:3px;padding:0 5px;font-size:.9rem">in</b>${L.share}</a>
+   <button class="go" id="liShare" style="display:flex;align-items:center;justify-content:center;gap:8px;background:#0A66C2;color:#fff"><b style="background:#fff;color:#0A66C2;border-radius:3px;padding:0 5px;font-size:.9rem">in</b>${L.share}</button>
+   <p class="note" id="liNote" style="margin:6px 0 0;display:none"></p>
   </div>
   <div class="card"><div class="two"><div><h4>${L.good}</h4><p>${T.good}</p></div><div class="w"><h4>${L.warn}</h4><p>${T.warn}</p></div></div></div>
   <div class="card"><p class="lead" style="font-size:.95rem">${L.picksT}</p>
@@ -393,7 +394,15 @@ function result(){
   <div class="card" id="mapCard"><p class="lead" style="font-size:.95rem">${L.mapT}</p>${map(1,L.nextHere)}
    <button class="ghost" id="again" style="width:100%">${L.again}</button></div>`;
   $k("again").onclick=()=>{intro(); top();};
-  $k("liShare").onclick=()=>ev("share_linkedin",{type:tk,score:Math.round(total*10)/10});
+  $k("liShare").onclick=async()=>{
+    const url=BASE+"r/"+tk+"/", text=L.shareText(T.name,fmt(total).replace("-","−"),url);
+    const mobile=/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.share;
+    ev("share_linkedin",{type:tk,score:Math.round(total*10)/10,how:mobile?"sheet":"copy"});
+    if(mobile){ try{ await navigator.share({text}); }catch(e){} return; }
+    try{ await navigator.clipboard.writeText(text); }catch(e){}
+    const n=$k("liNote"); n.textContent=L.copied; n.style.display="block";
+    window.open("https://www.linkedin.com/sharing/share-offsite/?url="+encodeURIComponent(url),"_blank","noopener");
+  };
   LAST={per,low}; ONEQ=null;
   $k("toOne").onclick=()=>oneQ(LAST.low);
   $k("other").onclick=()=>{const k=TIE.indexOf(ONEQ==null?LAST.low:ONEQ); oneQ(TIE[(k+1)%5]);};
