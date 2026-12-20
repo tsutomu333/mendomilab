@@ -129,6 +129,7 @@ function map(now,lab){lab=lab||"今ここ";
 function intro(){
   const off=!/workers\.dev$|mendomilab\.com$/.test(location.hostname);
   app.innerHTML=(off?`<div class="card" style="border:2px solid var(--tape)"><p class="lead" style="margin:0 0 6px">確認は こちらのページで</p><p style="margin:0">このページからはAIにつながりません。1問版まで試せるページはこちらです。</p><a class="go" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://stance.tkg1-11-14.workers.dev/quick" target="_blank" rel="noopener">確認用ページを開く</a></div>`:"")+`<div class="card"><p class="lead">この診断は 簡易版→1問版→フル版 の3段です。簡易版だけでも あなたのリーダーのタイプがわかります。</p>${map(-1)}
+  <div style="border-left:5px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);padding:10px 12px;margin:14px 0 4px;border-radius:6px;line-height:1.6"><b style="color:var(--bad)">1つの場面で 2回 選びます</b><br>① <span style="background:linear-gradient(transparent 55%,color-mix(in srgb,var(--good) 35%,transparent) 55%);font-weight:700">自分ならこう言う</span> を1つ<br>② <span style="background:linear-gradient(transparent 55%,color-mix(in srgb,var(--bad) 30%,transparent) 55%);font-weight:700">これは言っちゃダメ</span> を1つ<br><small>②を選ぶと 次の問題へ進みます</small></div>
   <button class="go" id="go">まず簡易版をはじめる（約1分）</button></div>`;
   document.getElementById("go").onclick=()=>{qi=0; ans=[]; question();};
 }
