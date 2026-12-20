@@ -47,6 +47,12 @@ button{font:inherit;cursor:pointer}
 .scene{margin:0 0 8px;color:var(--muted)}
 .quote{font-weight:700;margin:0 0 4px}
 .q2{font-size:.85rem;color:var(--muted);margin:14px 0 6px;font-weight:700}
+.steps2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.st2{border:2px solid var(--line);border-radius:8px;padding:6px 8px;font-size:.85rem;line-height:1.35;color:var(--muted)}
+.st2 b{display:block;font-size:.95rem}
+.st2.on.say{border-color:var(--good);color:var(--fg);background:color-mix(in srgb,var(--good) 12%,transparent)}
+.st2.on.ng{border-color:var(--bad);color:var(--fg);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.st2.ok{border-style:dashed}
 .q2.s1{border-left:4px solid var(--good);padding-left:8px}.q2.s2{background:color-mix(in srgb,var(--bad) 12%,transparent);border-left:4px solid var(--bad);padding:6px 8px;color:var(--fg)}
 .q2 em{font-style:normal;color:var(--fg)}
 .opt{display:block;width:100%;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:12px;margin:8px 0;color:var(--fg);min-height:48px;line-height:1.5}
@@ -115,13 +121,14 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const fmt=v=>(Math.round(v*10)/10).toFixed(1);
 
 function map(now,lab){lab=lab||"今ここ";
-  const st=[["簡易版　選ぶだけ","5問・約1分","4つの言い方から「自分ならこう言う」と「これは言っちゃダメ」を選びます。","あなたのタイプ・点数・強み・伸びしろの場面がわかります"],
+  const st=[["簡易版　選ぶだけ","5問・約1分","1つの場面で2回選びます。①「自分ならこう言う」②「これは言っちゃダメ」。","あなたのタイプ・点数・強み・伸びしろの場面がわかります"],
             ["1問版　自分の言葉で1問","約2分","伸びしろの場面に 自分の言葉で答えます。打っても 声で話してもOK。","あなたの言葉をAIが分析して「こう言えばもっと伝わる」言いかえまで返します"],
             ["フル版　自分の言葉で5問","約10分","5つの場面すべてに 自分の言葉で答えます。","AIが5問全部を分析して 7つの力ごとの点・くせ・言いかえ例まで くわしく出します"]];
   return `<ul class="steps">${st.map((s,i)=>`<li class="${i===now?"now":i<now?"done":""}"><b>${s[0]}<span class="t">${s[1]}</span>${i>0?'<span class="ai">AIが分析します</span>':""}${i===now&&now>0?`<span class="here">${lab}</span>`:""}${i<now?'<span class="here" style="background:var(--good);color:#fff">終わり</span>':""}</b>${now<0?`${s[2]}<br>`:""}<span class="get">→ ${s[3]}</span></li>`).join("")}</ul>`;
 }
 function intro(){
-  app.innerHTML=`<div class="card"><p class="lead">この診断は 簡易版→1問版→フル版 の3段です。簡易版だけでも あなたのリーダーのタイプがわかります。</p>${map(-1)}
+  const off=!/workers\.dev$|mendomilab\.com$/.test(location.hostname);
+  app.innerHTML=(off?`<div class="card" style="border:2px solid var(--tape)"><p class="lead" style="margin:0 0 6px">確認は こちらのページで</p><p style="margin:0">このページからはAIにつながりません。1問版まで試せるページはこちらです。</p><a class="go" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://stance.tkg1-11-14.workers.dev/quick" target="_blank" rel="noopener">確認用ページを開く</a></div>`:"")+`<div class="card"><p class="lead">この診断は 簡易版→1問版→フル版 の3段です。簡易版だけでも あなたのリーダーのタイプがわかります。</p>${map(-1)}
   <button class="go" id="go">まず簡易版をはじめる（約1分）</button></div>`;
   document.getElementById("go").onclick=()=>{qi=0; ans=[]; question();};
 }
@@ -130,6 +137,7 @@ function question(){
   app.innerHTML=`<div class="card">
    <div class="pbar"><span class="no">${qi+1}/5</span><span class="bar"><i style="width:${qi*20}%"></i></span></div>
    <p class="scene">${esc(q.scene)}</p><p class="quote">${esc(q.quote)}</p>
+   <div class="steps2"><div class="st2 say ${a.say==null?"on":"ok"}"><b>${a.say==null?"①":"✓"} 自分なら言う</b>${a.say==null?"いまここ":"選びました"}</div><div class="st2 ng ${a.say!=null&&a.ng==null?"on":""}"><b>② 言っちゃダメ</b>${a.say==null?"つぎに選びます":"いまここ"}</div></div>
    <p class="q2 ${a.say==null?"s1":"s2"}">${a.say==null?"① まず <em>自分ならこう言う</em> を1つ選んでください":"② つぎに <em>これは言っちゃダメ</em> を1つ選んでください（選ぶと次の問題へ進みます）"}</p>
    ${q.o.map((o,i)=>`<button class="opt ${a.say===i?"say":""} ${a.ng===i?"ng":""} ${a.say!=null&&a.ng==null&&a.say===i?"dis":""}" data-i="${i}">${a.say===i?'<span class="tag">言う</span>':a.ng===i?'<span class="tag">ダメ</span>':""}${esc(o[1])}</button>`).join("")}
    <div style="display:flex;gap:8px;margin-top:8px">${qi>0||a.say!=null?`<button class="ghost" id="back">${a.say!=null?"選びなおす":"もどる"}</button>`:""}</div>
@@ -189,6 +197,7 @@ function oneQ(q){
 }
 async function send(q,answer){
   const bt=document.getElementById("send"), out=document.getElementById("oneRes");
+  if(!/workers\.dev$|mendomilab\.com$/.test(location.hostname)){ out.innerHTML=`<p class="note" style="color:var(--bad)">このページからはAIにつながりません。1問版まで試すときは <a href="https://stance.tkg1-11-14.workers.dev/quick">こちらのページ</a> を開いてください。</p>`; return; }
   bt.disabled=true; bt.textContent="AIが分析しています…（10秒ほど）";
   let r;
   try{ const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q,answer,lang:"ja"})}); r=await res.json(); }catch(e){ r={error:"net"}; }
