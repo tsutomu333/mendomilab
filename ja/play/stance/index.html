@@ -373,6 +373,7 @@ function result(){
   const tk=["t","n","d","b"].reduce((a,k)=>cnt[k]>cnt[a]?k:a,"t"), T=TYPES[tk];
   const minPt=Math.min(...per.map(x=>x.pt)), low=TIE.find(i=>Math.abs(per[i].pt-minPt)<1e-9);
   ev("quick_done",{score:Math.round(total*10)/10,picks:per.map(x=>x.sl+"-"+x.nl).join(","),kuse:per.map(x=>x.s+"-"+x.n).join(",")});
+  try{fetch(API.replace("/score1","/qlog"),{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({score:Math.round(total*10)/10,picks:per.map(x=>x.sl+"-"+x.nl).join(","),kuse:per.map(x=>x.s+"-"+x.n).join(","),lang:LANG})}).catch(()=>{});}catch(e){}
   app.innerHTML=`<div class="card">
    <div class="stage">${L.rStage}</div>
    <div class="type">${T.name}</div>
