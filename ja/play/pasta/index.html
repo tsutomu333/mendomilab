@@ -459,7 +459,7 @@ function finish(){
   r.innerHTML=`<div class="grade"><div class="letter ${g}">${g}</div><div><p>今日の利益</p><p class="big">${yen(p)}</p><p class="note">理論上の最大 ${yen(MAX)}${best!==null?` · これまでの最高 ${yen(Math.max(best,p))}`:""}</p></div></div>`+
     `<table class="neck" aria-label="持ち場の忙しさ"><tbody>${neckRows}</tbody></table>`+
     L.slice(0,2).map(([h,t])=>`<div class="lesson"><h4>${h}</h4><p>${t}</p></div>`).join("")+
-    `<div class="lesson trainers"><h4>お店や研修で使う方へ</h4><p>ほかのゲームは <a href="/ja/#games">Mendomi Lab</a> にあります。</p><p style="margin-top:6px">自分のお店や授業に合わせたいときや 少し話してみたいときは <a href="/ja/consult/" target="_blank" rel="noopener">気軽に聞いてください（最初の1往復は無料）→</a></p></div>`;
+    `<div class="lesson trainers"><h4>お店や研修で使う方へ</h4><p>自分のお店の数字に合わせた版は <a href="https://ambai.mendomilab.com/" target="_blank" rel="noopener">Ambai Lab</a> で作れます。</p><p style="margin-top:6px">ほかのゲームは <a href="/ja/#games">Mendomi Lab</a> にあります。</p><p style="margin-top:6px">自分のお店や授業に合わせたいときや 少し話してみたいときは <a href="/ja/consult/" target="_blank" rel="noopener">気軽に聞いてください（最初の1往復は無料）→</a></p></div>`;
   renderCalc(s,p,MAX,g,util,idleSec,neck[0]);
   r.scrollIntoView({behavior:reduce?"auto":"smooth",block:"nearest"});
 }
