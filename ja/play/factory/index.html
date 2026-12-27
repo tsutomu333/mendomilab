@@ -191,7 +191,7 @@ table.cd tr.sum td{font-weight:700;border-bottom:none}
       <li>完成品は17:00にまとめて出荷する。480台を超えた分は売れ残る。</li>
       <li>販売価格は1台 ¥1,000。材料費は切断した個数 × ¥600。</li>
       <li>作業者の時給は ¥1,200。人件費は手待ちの間もかかり、昼休みはかからない。</li>
-      <li>保管・運搬費は、必要ではない在庫に1個 ¥10/時かかる。当日出荷する完成品（出荷前の480台まで）は必要な在庫なので、かからない。昼休みもかからない。</li>
+      <li>保管・運搬費は、余分な在庫に1個 ¥10/時かかる。当日出荷する完成品（出荷前の480台まで）は必要な在庫なので、かからない。昼休みもかからない。</li>
       <li>17:00に480台に足りなければ欠品。お客様の信用を失う（1台 ¥200）。</li>
       <li>売れ残った在庫（完成品・仕掛品）は価値ゼロとして利益を計算する。</li>
     </ul>
@@ -236,15 +236,15 @@ table.cd tr.sum td{font-weight:700;border-bottom:none}
       <li><b>売上</b> ＝ 出荷台数 × ¥1,000</li>
       <li><b>材料費</b> ＝ 切断した個数 × ¥600</li>
       <li><b>人件費</b> ＝ 4工程の人数の合計 × 時給¥1,200 × 8時間</li>
-      <li><b>保管・運搬費</b> ＝ 必要ではない在庫 × ¥10/時 × 置かれていた時間。1秒ごとに積み上げ、昼休みは除く</li>
-      <li><b>必要ではない在庫</b> ＝ 標準手持ちを超える仕掛品 ＋ 480台を超えた完成品。標準手持ちとは、工程を止めずに流すための最低限の仕掛品の数</li>
+      <li><b>保管・運搬費</b> ＝ 余分な在庫 × ¥10/時 × 置かれていた時間。1秒ごとに積み上げ、昼休みは除く</li>
+      <li><b>余分な在庫</b> ＝ 標準手持ちを超える仕掛品 ＋ 480台を超えた完成品。標準手持ちとは、工程を止めずに流すための最低限の仕掛品の数</li>
       <li><b>欠品の信用損失</b> ＝（480台 − 出荷台数）× ¥200</li>
       <li><b>利益</b> ＝ 売上 − 材料費 − 人件費 − 保管・運搬費 − 欠品の信用損失</li>
       <li><b>在庫に変わったお金</b> ＝ 増えた仕掛品（朝の数と標準手持ちの多い方を超えた分）×（¥600 ＋ 通った工程の工数の合計 × ¥1,200 ÷ 3,600秒）＋ 売れ残った完成品 × ¥880。完成品1台に入っている人件費は ¥280（工数の合計840秒分）</li>
       <li><b>帳簿上の利益</b> ＝ 利益 ＋ 在庫に変わったお金</li>
       <li><b>流れる間隔</b> ＝ 工数 ÷ 人数（秒ごとに1個）</li>
       <li><b>手待ち</b> ＝ 前の置き場が空で手が止まっていた時間 × その工程の人数（延べ時間）</li>
-      <li><b>ランク</b> S：理論上の最大 − ¥600 以上／A：最大の85%以上／B：黒字／C：赤字</li>
+      <li><b>ランク</b> S：理論上の最大と同じ／A：最大の85%以上／B：黒字／C：赤字</li>
     </ul>
   </details>
 
@@ -429,7 +429,7 @@ function render(s){
     `<tr><td>${done?"売上":"売上（出荷予定の完成品）"}</td><td>${yen(plan)}</td></tr>`+
     `<tr><td class="minus">材料費</td><td class="minus">−${yen(m.mat)}</td></tr>`+
     `<tr><td class="minus">人件費</td><td class="minus">−${yen(m.labor)}</td></tr>`+
-    `<tr><td class="minus">必要ではない在庫の保管・運搬費<br><small>※標準手持ちを超える仕掛品と、480台を超えた完成品。昼休みは除く</small></td><td class="minus">−${yen(m.hold)}</td></tr>`+
+    `<tr><td class="minus">余分な在庫の保管・運搬費<br><small>※標準手持ちを超える仕掛品と、480台を超えた完成品。昼休みは除く</small></td><td class="minus">−${yen(m.hold)}</td></tr>`+
     `<tr><td class="minus">欠品の信用損失</td><td class="minus">−${yen(m.lost)}</td></tr>`+
     `<tr class="total"><td>${done?"利益":"見込み利益"}</td><td>${yen(p)}</td></tr>`;
 }
@@ -462,7 +462,7 @@ function finish(){
   $("start").disabled=false; $("start").textContent="設定を変えてもう一度"; $("reset").hidden=false; $("fast").hidden=true;
   syncInputs(); render(S);
   const p=profit(S.m);
-  const g=p>=MAX-600?"S":p>=MAX*0.85?"A":p>=0?"B":"C";
+  const g=Math.round(p)>=Math.round(MAX)?"S":p>=MAX*0.85?"A":p>=0?"B":"C";
   let best=null;
   try{const b=localStorage.getItem("tsukurisugi-best3"); best=b===null?null:Number(b); if(best===null||p>best) localStorage.setItem("tsukurisugi-best3",String(Math.round(p)));}catch(e){}
   const over=[0,1,2].reduce((a,i)=>a+Math.max(0,S.zone[i]-S.std[i]),0)+S.fg;
@@ -486,7 +486,7 @@ function finish(){
     (overCost>=1?`<table class="ledger split"><tbody>
       <tr><td colspan="2"><strong>造りすぎで消えたお金</strong></td></tr>
       <tr><td class="minus">在庫に変わったお金<br><small>今日増えた完成品・仕掛在庫 ${over}個に入っている材料費と人件費</small></td><td class="minus">${yen(invVal)}</td></tr>
-      <tr><td class="minus">必要ではない在庫の保管・運搬費</td><td class="minus">${yen(S.m.hold)}</td></tr>
+      <tr><td class="minus">余分な在庫の保管・運搬費</td><td class="minus">${yen(S.m.hold)}</td></tr>
       <tr class="total"><td>合計</td><td>${yen(overCost)}</td></tr>
       <tr><td colspan="2"><small>帳簿上の利益（在庫を資産として数えた場合）は ${yen(p+invVal)}。このゲームはトヨタ生産方式の考え方で、売れると決まっていない在庫の価値をゼロとして利益を出している。</small></td></tr>
     </tbody></table>`:"")+
@@ -519,7 +519,7 @@ function renderCalc(s,p,invVal,g){
     ["売上",`${n(s.shipped)}台 × ¥1,000`,s.m.sales],
     ["材料費",`切断した ${n(cut)}個 × ¥600`,-s.m.mat],
     ["人件費",`${crewSum}人 × ¥1,200 × 8時間`,-s.m.labor],
-    ["必要ではない在庫の保管・運搬費",`延べ ${h1(exSum)}個・時間 × ¥10<br><small>${PL.map((l,i)=>`${l} ${h1(exH[i])}`).join("／")}／480台を超えた完成品 ${h1(exH[3])}（個・時間）</small>`,-s.m.hold],
+    ["余分な在庫の保管・運搬費",`延べ ${h1(exSum)}個・時間 × ¥10<br><small>${PL.map((l,i)=>`${l} ${h1(exH[i])}`).join("／")}／480台を超えた完成品 ${h1(exH[3])}（個・時間）</small>`,-s.m.hold],
     ["欠品の信用損失",`（480台 − ${n(s.shipped)}台）× ¥200`,-s.m.lost],
   ];
   let t2=`<div class="cwrap"><table class="cd"><thead><tr><th>項目</th><th>計算式（この日の数字）</th><th>金額</th></tr></thead><tbody>`+
