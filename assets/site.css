@@ -83,3 +83,20 @@ table.law{width:100%;border-collapse:collapse;font-size:15px}
 table.law th,table.law td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
 table.law th{width:32%;color:var(--muted);font-weight:600}
 @media (max-width:800px){header.site .wrap{height:auto;flex-wrap:wrap;padding-top:14px;padding-bottom:12px;row-gap:8px}header.site nav{width:100%;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}header.site nav a{margin-left:0}}
+/* comparison table and buy buttons on game pages */
+table.cmp{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 4px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+table.cmp th:not(:first-child),table.cmp td:not(:first-child){text-align:center;width:1%}
+table.cmp th:not(:first-child),table.cmp td:not(:first-child){white-space:nowrap}
+.cmpnote{font-size:14px;color:var(--muted);margin:4px 0 16px}
+.buybox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0;scroll-margin-top:16px}
+.buybox .buyhead{margin:0 0 10px;font-weight:600}
+.buyrow{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+a.buybtn{flex:1 1 220px;display:block;text-decoration:none;border-radius:12px;padding:14px 16px;border:2px solid var(--ink);color:var(--ink);background:#fff}
+a.buybtn b{display:block;font-size:19px}
+a.buybtn span{display:block;font-size:14px;color:var(--muted)}
+a.buybtn.team{background:var(--ink);color:#fff}
+a.buybtn.team span{color:#d9dee8}
+a.buybtn:hover{border-color:var(--accent);color:var(--accent)}
+a.buybtn.team:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.buynote{font-size:14px;color:var(--muted);margin:0}
