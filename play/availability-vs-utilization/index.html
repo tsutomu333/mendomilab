@@ -21,13 +21,13 @@
 </head>
 <body>
 <style>
-/* Layout: 造りすぎ工場・回らないパスタ屋と同じ1本の縦の流れ。上から2種類の止まり→注文→設備→結果 */
+/* Layout: one vertical flow. Two kinds of stops, then order, machines, result */
 :root{
   --bg:#E8ECE6; --surface:#F8F9F6; --fg:#1B221E; --muted:#58645D; --line:#C7CEC6;
   --tape:#E6AE0B; --tape-ink:#1B221E; --good:#2C8253; --bad:#C2412D; --btn:#1B221E; --btn-fg:#F8F9F6; --stamp:#C8322A;
   --run:#2C8253; --hold:#E6AE0B; --down:#C2412D; --empty:#DDE2DB;
-  --display:"Dela Gothic One","Hiragino Sans","Yu Gothic",sans-serif;
-  --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  --display:"Dela Gothic One",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -175,30 +175,37 @@ table.cd tr.sum td{font-weight:700;border-bottom:none}
 .skip{background:none;border:none;color:var(--muted);font-family:var(--body);font-size:.82rem;text-decoration:underline;cursor:pointer;padding:4px 0;align-self:flex-start}
 .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .hide{display:none!important}
-.jp{font-size:.72em;color:var(--muted);font-weight:400;white-space:nowrap}
+.pro{font-family:var(--num);font-size:.9rem;vertical-align:middle;background:var(--tape);color:var(--tape-ink,var(--fg));padding:2px 8px;border-radius:4px}
+.settings .hint{margin:8px 0;color:var(--muted);font-size:.82rem}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 12px;margin:8px 0 12px}
+.sgrid label{display:flex;flex-direction:column;font-size:.75rem;color:var(--muted);gap:2px}
+.sgrid input{font-family:var(--num);font-size:.95rem;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg);width:100%}
+.sgrid h5{grid-column:1/-1;margin:6px 0 0;font-size:.82rem;color:var(--fg)}
+.settings .actions{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 
 <div class="wrap">
   <header>
-    <div class="stage">Availability vs. utilization in the Toyota Production System</div>
+    <div class="stage">Availability and utilization in the Toyota Production System</div>
     <h1>Stalled Factory, Paused Factory</h1>
   </header>
-  <p class="mission">When a machine is not running, it is either <b>down</b> (a stop you must fix) or <b>idle</b> (a stop that is perfectly fine).</p>
+  <p class="mission">When a machine is not running, it is either <b>a stop you must fix</b> or <b>a stop that is fine to keep</b>.</p>
 
-  <div class="tabs hide" role="group" aria-label="Stage">
-    <button id="t1" aria-pressed="true"><small>STAGE 1</small>Red: down time</button>
-    <button id="t2" aria-pressed="false"><small>STAGE 2</small>Yellow: idle time</button>
+  <div class="tabs" role="group" aria-label="Session rounds">
+    <button id="t1" aria-pressed="true"><small>Round 1</small>Choose the number of machines and run</button>
+    <button id="t2" aria-pressed="false"><small>Round 2</small>Change the conditions and compare</button>
+    <button id="t3" aria-pressed="false"><small>Round 3</small>How many machines when the order changes?</button>
   </div>
 
   <details class="info">
-    <summary>Rules (full assumptions)</summary>
+    <summary>Rules (detailed assumptions)</summary>
     <ul id="rules"></ul>
   </details>
 
-  <!-- guided first run -->
+  <!-- Round 1 and first half of round 3 -->
   <section class="guide" id="guide" aria-live="polite"></section>
 
-  <!-- free play -->
+  <!-- Round 2 and second half of round 3 -->
   <div class="flow hide" id="free">
     <div class="box" id="goal"></div>
     <div class="box">
@@ -206,19 +213,15 @@ table.cd tr.sum td{font-weight:700;border-bottom:none}
         <div><h3>Today's order</h3><div class="sub" id="orderSub"></div></div>
         <div class="order" id="orderN"></div>
       </div>
-      <div class="choices hide" id="demandChoices">
-        <button data-d="1400">Busy day 1,400</button>
-        <button data-d="1000">Normal day 1,000</button>
-        <button data-d="600">Slow day 600</button>
-      </div>
+      <div class="choices hide" id="demandChoices"></div>
     </div>
     <div class="box">
       <div class="row">
-        <div><h3>Machines</h3><div class="sub">Each makes <b>480 parts</b> in 8 hours · depreciation <b>$100 per machine per day</b></div></div>
-        <div class="stepper"><button id="dn" aria-label="Fewer machines">−</button><output id="nv"></output><button id="up" aria-label="More machines">＋</button></div>
+        <div><h3>Machines</h3><div class="sub" id="machSub"></div></div>
+        <div class="stepper"><button id="dn" aria-label="Fewer machines">−</button><output id="nv"></output><button id="up" aria-label="More machines">+</button></div>
       </div>
       <div class="choices" id="opt1"><button id="noRed" aria-pressed="false"></button></div>
-      <div class="choices hide" id="opt2"><button id="mode0" aria-pressed="true">Make only the order, then stop</button><button id="mode1" aria-pressed="false">Run all 8 hours</button></div>
+      <div class="choices hide" id="opt2"><button id="mode0" aria-pressed="true">Make only the order, then stop</button><button id="mode1" aria-pressed="false"></button></div>
     </div>
     <div class="actions">
       <button class="primary" id="start">Run the day</button>
@@ -226,72 +229,76 @@ table.cd tr.sum td{font-weight:700;border-bottom:none}
     </div>
     <div class="box">
       <div class="machines" id="machines"></div>
-      <div class="ticks"><span>8:00</span><span>12:00</span><span>16:00</span></div>
-      <div class="legend" style="margin-top:8px"><span><i style="background:var(--run)"></i>running</span><span><i style="background:var(--hold)"></i>idle (order done)</span><span><i style="background:var(--down)"></i>down (breakdown)</span></div>
+      <div class="ticks" id="ticksFree"></div>
+      <div class="legend" style="margin-top:8px"><span><i style="background:var(--run)"></i>Making</span><span><i style="background:var(--hold)"></i>Paused</span><span><i style="background:var(--down)"></i>Stalled</span></div>
     </div>
     <section class="result hide" id="result"></section>
-    <div class="navs" id="stageNav"><button class="ghost" id="toS2">Next: Stage 2 (yellow: idle time) →</button></div>
+    <div class="box hide" id="hist"></div>
+    <div class="navs" id="stageNav"><button class="ghost" id="again">Redo</button><button class="primary" id="nextR">Next: round 3 →</button></div>
     <details class="info hide" id="money"><summary>Money breakdown</summary><table class="ledger" aria-label="Today's profit and loss"><tbody id="ledger"></tbody></table></details>
-    <details class="info hide" id="calcData"><summary>Formulas with today's numbers</summary><div id="calcBody"></div></details>
+    <details class="info hide" id="calcData"><summary>Formulas (with today's data)</summary><div id="calcBody"></div></details>
     <div class="navs hide" id="sumNav"><button class="ghost" id="showSum">See the summary</button></div>
     <section class="guide hide" id="summary"></section>
-    <button class="skip" id="toS1">← Back to Stage 1</button>
-    <button class="skip" id="replay">Start again with the guided run</button>
   </div>
 
   <details class="info">
-    <summary>Notes (contains hints)</summary>
+    <summary>Explanation (contains hints to the answers)</summary>
     <ul>
-      <li><b>One number hides the difference</b>: if you track machine time with a single number, a breakdown and a planned stop both look like "not running." Toyota separates them: <b>availability</b> asks whether the machine could run when it was needed, and <b>utilization</b> asks how much the machine was used against the order.</li>
-      <li><b>Availability</b> <span class="jp">可動率 · bekidō-ritsu</span>: the share of the time the machine was needed that it actually ran. It only looks at red. Red is abnormal, so the target is 100%.</li>
-      <li><b>Utilization</b> <span class="jp">稼働率 · kasedō-ritsu</span>: how much the machine was used against its capacity. The order decides it, so a low number can be fine. When the order exactly matches capacity, 100% is not overproduction. What matters is building to the order, not pushing utilization up.</li>
-      <li><b>What red costs</b>: with red, you need extra machines to win back the lost time. Red shows up as money spent on too many machines.</li>
-      <li><b>What yellow costs</b>: yellow is time spent not making what nobody ordered. Filling it creates parts you cannot sell (overproduction). When there is a lot of yellow, ask a separate question: do we own more machines than the orders need? Depreciation is paid even when a machine is idle.</li>
-      <li><b>Why the readings differ</b>: in Japanese both words can be read "kadō-ritsu." At Toyota, 可動率 is read "bekidō-ritsu" and 稼働率 "kasedō-ritsu," so people can tell them apart by ear.</li>
-      <li><b>Colors</b>: this is how the game shows it — green = running, yellow = stopped because the order is done, red = down because of a breakdown. Real signal tower colors are set by each plant and machine.</li>
-      <li><b>Check the denominator</b>: "utilization" and "availability" are defined differently from company to company, and OEE uses "availability" for something close to bekidō-ritsu. If breakdown time is taken out of the denominator, breakdowns stop lowering the number. This game uses the TPS definitions. <a href="../../games/availability-vs-utilization/#denominator">More on this</a></li>
+      <li><b>Looking at one number only</b>: if you judge a machine by one number only, time stopped by a breakdown and time paused because there was no order can both be counted as the same "stop". Toyota separates "availability", which asks whether the machine could run when it needed to, from "utilization", which asks how much the machine ran against the order.</li>
+      <li><b>Availability</b> (Japanese reading: bekidō-ritsu): the share of the time a machine could actually run when you wanted it to run. It looks only at breakdown time (red). A breakdown is an abnormality, so the target is 100%.</li>
+      <li><b>Utilization</b> (Japanese reading: kasedō-ritsu): how much the machines ran against their capacity. The order decides it, so a low number can be fine. On a day when the order exactly matches capacity, 100% is not overproduction. What matters is not raising utilization but making what the order needs.</li>
+      <li><b>The cost of breakdowns</b>: with breakdowns, you end up owning extra machines to win back the lost time. Breakdowns cost money because they force you to own extra machines.</li>
+      <li><b>The cost of paused time</b>: paused time (yellow) is time when you did not make what you did not need to make. If you run machines to fill it, you make things you cannot sell (overproduction). But when there is a lot of paused time, ask separately whether you own too many machines for the order (a machine costs overhead, such as depreciation, even when it is paused).</li>
+      <li><b>Two readings</b>: in Japanese, both words can be read "kadō-ritsu". To tell them apart when spoken, Toyota reads availability as "bekidō-ritsu" and utilization as "kasedō-ritsu".</li>
+      <li><b>Colors</b>: how this game shows things. Green = making, yellow = paused after finishing the order, red = stalled by a breakdown. The colors of real signal lamps differ by plant and by machine.</li>
+      <li><b>Watch the denominator</b>: what goes under "utilization" differs by company and field. If you take breakdown time out of the denominator, the number does not drop when machines break down. This game uses the TPS definition, with capacity in regular hours as the denominator. <a href="../../games/availability-vs-utilization/#denominator">More on this</a></li>
     </ul>
   </details>
 
   <details class="info">
     <summary>Formulas</summary>
-    <ul>
-      <li><b>Availability</b> = running time (green) ÷ (running time (green) + down time (red))</li>
-      <li><b>Utilization</b> = running time (green) ÷ (machines × 8 hours)</li>
-      <li><b>Sales</b> = parts delivered against the order × $1.00 (extra parts cannot be sold)</li>
-      <li><b>Materials</b> = parts made × $0.40</li>
-      <li><b>Depreciation</b> = machines × $100 (the same whether a machine runs or not)</li>
-      <li><b>Shortage cost</b> = parts short × $2.00 (rush shipping and customer handling; a game assumption, not a Toyota figure)</li>
-      <li><b>Profit</b> = sales − materials − depreciation − shortage cost</li>
-      <li><b>Grade</b> S: same profit as the best number of machines for this order / A: 90% of it or more / B: any profit / C: a loss</li>
-    </ul>
+    <ul id="formList"></ul>
   </details>
 
   <footer class="titleblock" aria-label="Title block">
     <div class="cell name tb-name"><span>TITLE</span><b>Stalled Factory, Paused Factory</b></div>
     <div class="cell tb-no"><span>DWG NO.</span><b>TSK-K01E</b></div>
-    <div class="cell tb-rev"><span>REV</span><b>Rev.1.00</b></div>
-    <div class="cell tb-date"><span>DATE</span><b>2026.11.26</b></div>
+    <div class="cell tb-rev"><span>REV</span><b>Rev.2.00</b></div>
+    <div class="cell tb-date"><span>DATE</span><b>2026.12.31</b></div>
     <div class="cell tb-des"><span>DESIGN</span><b>A&amp;T Works</b></div>
     <div class="cell tb-stg"><span>SERIES</span><b>Extra</b></div>
     <div class="cell tb-tt"><span>MACHINE</span><b>480 / day</b></div>
-    <div class="cell seal"><span>CHECKED</span><div class="stampbox"><div class="hanko" aria-label="Checked 1.00"><span class="k">検</span><span class="v">1.00</span></div></div></div>
+    <div class="cell seal"><span>CHECKED</span><div class="stampbox"><div class="hanko" aria-label="Checked 2.00"><span class="k">検</span><span class="v">2.00</span></div></div></div>
   </footer>
-</div>
+  </div>
 
 <script>
 (function(){
+/* ---------- Settings (Pro) ---------- */
+// All times in minutes. 0 = start of work
+const DEF_CFG={start:8,day:480,perH:60,dep:100,maxN:6,a1:110,l1:36,a2:300,l2:36,d1:1350,dh:1400,dm:1000,dl:600,price:1,mat:0.4,short:2,cur:"$"};
+const SKEY="kadou-pro-settings";
+const FIELDS=[["h","Machines"],["start","Start of work (hour)",0,23,1],["day","Working time per day (minutes)",60,1440,1],["perH","Units per machine per hour",1,100000,0.1],["dep","Overhead per machine per day (such as depreciation)",0,1e9,1],["maxN","Maximum number of machines",2,20,1],
+ ["h","Breakdowns in rounds 1 and 2 (minutes after start, and how long. Length 0 = no breakdown)"],["a1","1st breakdown: starts at (minutes after start)",0,1440,1],["l1","1st breakdown: length (minutes)",0,1440,1],["a2","2nd breakdown: starts at (minutes after start)",0,1440,1],["l2","2nd breakdown: length (minutes)",0,1440,1],
+ ["h","Orders (units per day)"],["d1","Order in rounds 1 and 2",1,1e7,1],["dh","Round 3: busy day",1,1e7,1],["dm","Round 3: normal day",1,1e7,1],["dl","Round 3: slow day",1,1e7,1],
+ ["h","Money"],["price","Selling price per unit",0,1e9,0.01],["mat","Material cost per unit",0,1e9,0.01],["short","Loss per unit short",0,1e9,0.01],["cur","Currency symbol"]];
+let CFG=JSON.parse(JSON.stringify(DEF_CFG));
+const P={};
+let DOWN=[];
+function applyCfg(){
+  Object.assign(P,{day:CFG.day,rate:CFG.perH/60,price:CFG.price,mat:CFG.mat,dep:CFG.dep,short:CFG.short,d1:CFG.d1,maxN:CFG.maxN});
+  P.cap=Math.floor(P.day*P.rate+1e-9);
+  DOWN=[[CFG.a1,CFG.l1],[CFG.a2,CFG.l2]].filter(([a,l])=>l>0&&a<P.day);
+}
+applyCfg();
+
 /*SIM-START*/
-// All times in minutes. 0 = 8:00, 480 = 16:00. Money is in cents (price 100 = $1.00).
-const P={day:480,cap:480,price:100,mat:40,dep:10000,short:200,d1:1350,maxN:6};
-// Stage 1: every machine breaks down at the same times (72 minutes in total)
-const DOWN=[[110,36],[300,36]];
 function plan(stage,n,demand,noRed,full){
   const red=stage===1&&!noRed, base=Math.floor(demand/n), extra=demand%n, rows=[];
   for(let m=0;m<n;m++){
-    const tgt=full?P.cap:base+(m<extra?1:0); let p=0; const st=[];
+    const tgt=full?P.cap:Math.min(P.cap,base+(m<extra?1:0)); let p=0; const st=[]; st.made=0;
     for(let t=0;t<P.day;t++){
-      if(p<tgt){ if(red&&DOWN.some(([a,l])=>t>=a&&t<a+l)) st.push("r"); else {st.push("g"); p++;} }
+      if(p<tgt-1e-9){ if(red&&DOWN.some(([a,l])=>t>=a&&t<a+l)) st.push("r"); else {st.push("g"); p=Math.min(tgt,p+P.rate);} }
       else st.push("y");
     }
     rows.push(st);
@@ -301,254 +308,321 @@ function plan(stage,n,demand,noRed,full){
 function tally(rows,demand,upTo){
   const T=upTo==null?P.day:upTo; let g=0,r=0,y=0;
   for(const st of rows) for(let t=0;t<T;t++){ if(st[t]==="g")g++; else if(st[t]==="r")r++; else y++; }
-  const made=g, sold=Math.min(made,demand), short=demand-sold, n=rows.length;
+  const made=Math.floor(g*P.rate+1e-9), sold=Math.min(made,demand), short=demand-sold, n=rows.length;
   const sales=sold*P.price, mat=made*P.mat, dep=n*P.dep, sh=short*P.short;
   return {g,r,y,made,sold,short,n,sales,mat,dep,sh,profit:sales-mat-dep-sh};
 }
 function best(stage,demand,noRed,full){
-  let b=-1e12,bn=1;
-  for(let n=1;n<=P.maxN;n++){const p=tally(plan(stage,n,demand,noRed,full),demand).profit; if(p>b){b=p;bn=n;}}
+  let b=-1e18,bn=1;
+  for(let n=1;n<=P.maxN;n++){const p=tally(plan(stage,n,demand,noRed,full),demand).profit; if(p>b+1e-9){b=p;bn=n;}}
   return {profit:b,n:bn};
 }
 /*SIM-END*/
 
 const $=id=>document.getElementById(id);
-const yen=v=>(v<0?"−$":"$")+Math.round(Math.abs(v)/100).toLocaleString("en-US");
+const yenZero=()=>/^(¥|￥|円)$/.test(CFG.cur);
+const yen=v=>{const z=yenZero()?0:2; return (v<-0.004?"−":"")+CFG.cur+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:z,maximumFractionDigits:z});};
 const num=v=>Math.round(v).toLocaleString("en-US");
 const pc=v=>Math.round(v*100)+"%";
 const hm=m=>{m=Math.round(m); return m>=60?`${Math.floor(m/60)} h${m%60?" "+(m%60)+" min":""}`:`${m} min`;};
+const clock=m=>{const t=CFG.start*60+Math.round(m); return `${Math.floor(t/60)%24}:${String(t%60).padStart(2,"0")}`;};
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const redPer=rs=>Math.max(...rs.map(st=>st.filter(x=>x==="r").length));
-const RB=`Availability <span class="jp">可動率 · bekidō-ritsu</span>`, RK=`Utilization <span class="jp">稼働率 · kasedō-ritsu</span>`;
-const RBs=`Availability`, RKs=`Utilization`;
+const RB=`Availability`, RK=`Utilization`;
+const ceilN=d=>Math.max(1,Math.ceil(d/Math.max(1,P.cap)));
+const redTotal=()=>DOWN.reduce((a,[s,l])=>a+Math.min(l,P.day-s),0);
 
-let stage=1;
-const G={1:1,2:1};            // guided pages (1-3, 0 = free play)
+let stage=1, round=1; const HS={1:[],2:[],3:[]};
+const G={1:1,2:1};
 const N={1:3,2:3};
-let D2=600, noRed=false, full=false;
+let D2=CFG.dl, noRed=false, full=false;
 let rows=null, T=0, timer=null, running=false, fast=false, gFull=null;
 const demand=()=>stage===1?P.d1:D2;
+const DAYS=()=>[[CFG.dh,"Busy day"],[CFG.dm,"Normal day"],[CFG.dl,"Slow day"]];
+// Round 3 guided pages: run the slow day with the machines sized for the busy day
+const n2=()=>Math.min(P.maxN,ceilN(CFG.dh));
 
-const RULES={
-1:["Each machine makes 1 part per minute: <b>480 parts in 8 hours</b> (8:00–16:00). No overtime. The order is split evenly across the machines.",
-   "While it is making parts, every machine breaks down at <b>9:50 and 13:00</b> for 36 minutes each (up to <b>72 minutes</b> per machine). It cannot make anything while it is down. To make comparison easy, the breakdowns happen at the same times on every machine. A machine that has already finished its share and is stopped does not break down.",
-   "A machine that has finished its share of the order stops.",
-   "Price $1.00 per part · materials $0.40 per part · depreciation $100 per machine per day (paid even when it is stopped) · $2.00 for each part short of the order (rush shipping and customer handling; a game assumption)."],
-2:["No breakdowns (<b>availability 100%</b>). Each machine makes 480 parts in 8 hours. No overtime.",
-   "The order changes from day to day (busy day 1,400 · normal day 1,000 · slow day 600).",
-   "Parts made beyond the order cannot be sold; you only pay for their materials.",
-   "The money rules are the same as in Stage 1."]};
+function rulesFor(st){
+  const downTxt=DOWN.length?DOWN.map(([a,l])=>`${l} minutes from <b>${clock(a)}</b>`).join(" and "):"none";
+  return st===1?[
+   `One machine makes ${num(CFG.perH)} units an hour: <b>${num(P.cap)} units in ${hm(P.day)}</b> (${clock(0)}–${clock(P.day)}). No overtime. The order is split equally across all machines.`,
+   `While making, each machine is stalled by a breakdown: ${downTxt} (up to <b>${hm(redTotal())}</b> per machine). It cannot make anything then. To make comparison easy, breakdowns happen at the same time on every machine. A machine that has finished its share of the order and is paused does not break down.`,
+   "A machine that has finished its share of the order is paused.",
+   `Selling price ${yen(P.price)} a unit, material ${yen(P.mat)} a unit, overhead (such as depreciation) ${yen(P.dep)} per machine per day (charged even when paused). Each unit short of the order loses ${yen(P.short)} (costs such as expedited shipping and customer-service recovery). Up to ${P.maxN} machines.`]:[
+   `No breakdowns (<b>availability 100%</b>). One machine makes ${num(P.cap)} units in ${hm(P.day)}. No overtime.`,
+   `The order changes from day to day (${DAYS().map(([d,t])=>`${t} ${num(d)}`).join(" · ")}).`,
+   "Anything made beyond the order cannot be sold and only costs material.",
+   "The money rules are the same as in rounds 1 and 2."];
+}
+function staticText(){
+  $("formList").innerHTML=[
+    `<b>Availability</b> = making time (green) ÷ (making time (green) + stalled time (red))`,
+    `<b>Utilization</b> = making time (green) ÷ (machines × ${hm(P.day)})`,
+    `<b>Units made</b> = making time (green) × ${num(CFG.perH)} units an hour`,
+    `<b>Sales</b> = units shipped to the order × ${yen(P.price)} (making more than the order does not sell)`,
+    `<b>Material</b> = units made × ${yen(P.mat)}`,
+    `<b>Overhead (such as depreciation)</b> = machines × ${yen(P.dep)} (the same whether running or paused)`,
+    `<b>Shortage loss</b> = units short of the order × ${yen(P.short)}`,
+    `<b>Profit</b> = sales − material − overhead − shortage loss`,
+    `<b>Rank</b> S: same profit as the best number of machines under these conditions / A: 90% of that or more / B: in the black / C: in the red`].map(x=>`<li>${x}</li>`).join("");
+  const tk=`<span>${clock(0)}</span><span>${clock(P.day/2)}</span><span>${clock(P.day)}</span>`;
+  $("ticksFree").innerHTML=tk;
+  $("machSub").innerHTML=`One machine: <b>${num(P.cap)} units</b> in ${hm(P.day)} · overhead <b>${yen(P.dep)} per machine per day</b>`;
+  $("mode1").textContent=`Run all ${hm(P.day)}`;
+  if($("tbCap"))$("tbCap").textContent=`${num(P.cap)} units/day each`;
+  $("demandChoices").innerHTML=DAYS().map(([d,t])=>`<button data-d="${d}">${t} ${num(d)}</button>`).join("");
+  document.querySelectorAll("#demandChoices button").forEach(b=>b.onclick=()=>{D2=+b.dataset.d; syncFree(); idleFree();});
+}
 
 function barW(){ const w=document.querySelector(".wrap"); return Math.max(160,(w?w.clientWidth:560)-120-36); }
 function barsHTML(rs,t){
   return rs.map((st,i)=>{
-    const seg=[]; let p=0;
-    for(let k=0;k<t;k++){ if(st[k]==="g")p++; if(seg.length&&seg[seg.length-1][0]===st[k]) seg[seg.length-1][1]++; else seg.push([st[k],1]); }
-    const lab=(k,l)=>{ const px=l/P.day*barW(); const c={g:["running","run"],y:["idle"],r:["down"]}[k]; for(const t of c){ if(px>=t.length*7.5+10) return t; } return ""; };
-    return `<div class="mach"><span class="lab">M${i+1}</span><div class="tl">${seg.map(([k,l])=>`<span class="${k}" style="width:${l/P.day*100}%">${lab(k,l)}</span>`).join("")}</div><span class="cnt">${p}</span></div>`;
+    const seg=[]; let g=0;
+    for(let k=0;k<t;k++){ if(st[k]==="g")g++; if(seg.length&&seg[seg.length-1][0]===st[k]) seg[seg.length-1][1]++; else seg.push([st[k],1]); }
+    const lab=(k,l)=>{ const px=l/P.day*barW(); const c={g:["Making"],y:["Paused"],r:["Stalled"]}[k]; for(const tx of c){ if(px>=tx.length*7.5+8) return tx; } return ""; };
+    return `<div class="mach"><span class="lab">M${i+1}</span><div class="tl">${seg.map(([k,l])=>`<span class="${k}" style="width:${l/P.day*100}%">${lab(k,l)}</span>`).join("")}</div><span class="cnt">${num(Math.floor(g*P.rate+1e-9))}</span></div>`;
   }).join("");
 }
-const ticks=`<div class="ticks"><span>8:00</span><span>12:00</span><span>16:00</span></div>`;
+const ticks=()=>`<div class="ticks"><span>${clock(0)}</span><span>${clock(P.day/2)}</span><span>${clock(P.day)}</span></div>`;
 function kinds(){
-  return `<div class="two"><div class="kind" style="--k:var(--down)"><h3>Red: down</h3><p>The machine was needed but stopped because of a breakdown.</p><p class="name">Measured by ${RB}</p><p>Target: 100%</p></div>
-  <div class="kind" style="--k:var(--hold)"><h3>Yellow: idle</h3><p>The machine finished the order, so it was stopped on purpose.</p><p class="name">Measured by ${RK}</p><p>Set by the order. Low can be fine</p></div></div>
-  <p class="sub" style="margin:0">Both are "time the machine is not running." Toyota gives them different names — and even reads them differently.</p>`;
+  return `<div class="two"><div class="kind" style="--k:var(--down)"><h3>Red: stalled</h3><p>Time the machine stopped by a breakdown when you wanted it to run.</p><p class="name">Measured by ${RB}</p><p>Aim for 100%</p></div>
+  <div class="kind" style="--k:var(--hold)"><h3>Yellow: paused</h3><p>Time the machine is paused on purpose because its share of the order is done.</p><p class="name">Measured by ${RK}</p><p>Depends on the order. Low can be fine</p></div></div>
+  <p class="sub" style="margin:0">Both are "time the machine is not running". But Toyota gives them different names, and even reads them differently, to keep them apart.</p>`;
 }
 function animate(rs,onFrame,onEnd){
   clearInterval(timer); T=0; running=true; lock();
-  timer=setInterval(()=>{ T=Math.min(P.day,T+(fast?24:4)); onFrame(); if(T>=P.day){clearInterval(timer); timer=null; running=false; lock(); onEnd();} }, reduce?20:40);
+  const step=Math.max(1,Math.round(P.day/120));
+  timer=setInterval(()=>{ T=Math.min(P.day,T+(fast?step*6:step)); onFrame(); if(T>=P.day){clearInterval(timer); timer=null; running=false; lock(); onEnd();} }, reduce?20:40);
 }
-function lock(){ $("t1").disabled=running; $("t2").disabled=running; }
+function lock(){ ["t1","t2","t3"].forEach(id=>$(id).disabled=running);  }
 
-/* ---------- guided run ---------- */
+/* ---------- Guided pages ---------- */
 function guide(){
   const g=$("guide"), p=G[stage];
   $("free").classList.add("hide"); g.classList.remove("hide");
   if(stage===1){
     if(p===1){
-      g.innerHTML=`<div class="pg">STAGE 1 · 1 / 3</div>
-        <p class="q">You are the plant manager.<br>Today's order is <b>1,350 parts</b>.<br>One machine makes <b>480 parts</b> a day.<br>How many machines?</p>
-        <div class="row"><span class="sub">Machines</span><div class="stepper"><button id="gdn" aria-label="Fewer">−</button><output>${N[1]}</output><button id="gup" aria-label="More">＋</button></div></div>
-        <div class="navs"><button class="primary" id="gnext">Run the day with this many</button></div>
-        <button class="skip" id="gskip">Skip the guide and play freely</button>`;
+      g.innerHTML=`<div class="pg">Round 1 · 1 / 3</div>
+        <p class="q">You are the plant manager.<br>Today's order is <b>${num(P.d1)} units</b>.<br>One machine makes <b>${num(P.cap)} units</b> a day.<br>How many machines will you use?</p> <p class="sub" style="margin:-4px 0 10px">Bar colors: <b style="color:var(--down)">red</b> = time stalled by a breakdown   <b style="color:#9A6E00">yellow</b> = time paused after finishing the order</p>
+        <div class="row"><span class="sub">Number of machines</span><div class="stepper"><button id="gdn" aria-label="Fewer">−</button><output>${N[1]}</output><button id="gup" aria-label="More">+</button></div></div>
+        <div class="navs"><button class="primary" id="gnext">Run the day with this many machines</button></div>`;
       $("gdn").onclick=()=>{N[1]=Math.max(1,N[1]-1);guide();}; $("gup").onclick=()=>{N[1]=Math.min(P.maxN,N[1]+1);guide();};
-      $("gnext").onclick=()=>{G[1]=2;guide();}; $("gskip").onclick=()=>{G[1]=0;freeMode();};
+      $("gnext").onclick=()=>{G[1]=2;guide();};
     } else if(p===2){
       const rs=plan(1,N[1],P.d1,false,false);
       const draw=()=>{const s=tally(rs,P.d1,T), fin=T>=P.day;
-        g.innerHTML=`<div class="pg">STAGE 1 · 2 / 3 · one day with ${N[1]} machine${N[1]>1?"s":""}</div>
-          <div class="machines">${barsHTML(rs,T)}</div>${ticks}
-          ${fin?`<p class="say ${s.short?"bad":""}">${s.short?`${num(s.short)} parts short of the order`:"The order was delivered in full"}</p>
+        g.innerHTML=`<div class="pg">Round 1 · 2 / 3 · a day with ${N[1]} machines</div>
+          <div class="machines">${barsHTML(rs,T)}</div>${ticks()}
+          ${fin?`<p class="say ${s.short?"bad":""}">${s.short?`${num(s.short)} units short of the order`:"The order was met"}</p>
           <p class="sub" style="margin:-8px 0 0">Profit ${yen(s.profit)}</p>
-          <p class="say">There are <b style="color:var(--down)">red sections</b> in the bars. What are they?</p>
-          <div class="navs"><button class="ghost" id="gback">← Change the number</button><button class="primary" id="gnext">What is red?</button></div>`:""}`;
+          ${s.r?`<p class="say">${s.short?"What will you do? Add machines? Reduce breakdowns?":"The red in the bars is time stalled by a breakdown."}</p>`:`<p class="say">With this many machines, no red (time stalled by a breakdown) appeared.</p>`}
+          <div class="navs"><button class="ghost" id="gback">Redo</button><button class="primary" id="gnext">Next</button></div>`:""}`;
         if(fin){$("gback").onclick=()=>{G[1]=1;guide();}; $("gnext").onclick=()=>{G[1]=3;guide();};}
       };
       animate(rs,draw,draw); draw();
     } else {
-      const rs=plan(1,N[1],P.d1,false,false), s=tally(rs,P.d1), B=s.g/(s.g+s.r), K=s.g/(s.n*P.day);
+      const rs=plan(1,N[1],P.d1,false,false), s=tally(rs,P.d1), B=s.g+s.r?s.g/(s.g+s.r):1, K=s.g/(s.n*P.day);
       const wr=best(1,P.d1,false,false), nr=best(1,P.d1,true,false);
-      g.innerHTML=`<div class="pg">STAGE 1 · 3 / 3</div>
-        <p class="say">A machine that is not running is in one of two kinds of time.</p>${kinds()}
-        <div class="mini"><div class="meter"><div class="k">Today's ${RBs}</div><div class="v">${pc(B)}</div></div><div class="meter"><div class="k">Today's ${RKs}</div><div class="v">${pc(K)}</div></div><div class="meter"><div class="k">Red per machine</div><div class="v" style="font-size:1.1rem">${hm(redPer(rs))}</div><div class="f">${hm(s.r)} across ${s.n} machines</div></div></div>
-        <p class="say">Because this plant has red, the best number of machines is <b>${wr.n}</b>. Without red, <b>${nr.n}</b> would be enough. Red turns into money spent on extra machines.</p>
-        <div class="navs"><button class="primary" id="gnext">Play freely</button><button class="ghost" id="gto2">Go to Stage 2 →</button></div>`;
-      $("gnext").onclick=()=>{G[1]=0;freeMode();};
-      $("gto2").onclick=()=>{G[1]=0;goStage(2);};
+      g.innerHTML=`<div class="pg">Round 1 · 3 / 3</div>
+        <p class="say">There are two kinds of time when a machine is not running.</p>${kinds()}
+        <div class="mini"><div class="meter"><div class="k">Today's ${RB.toLowerCase()}</div><div class="v">${pc(B)}</div></div><div class="meter"><div class="k">Today's ${RK.toLowerCase()}</div><div class="v">${pc(K)}</div></div><div class="meter"><div class="k">Breakdown time (per machine)</div><div class="v" style="font-size:1.1rem">${hm(redPer(rs))}</div><div class="f">${hm(s.r)} in total across ${s.n} machines</div></div></div>
+        <p class="say">During a breakdown, the machine cannot make anything. So you either fall short of the order or own more machines. In round 2 you compare how profit changes when you change the number of machines and whether there are breakdowns.</p>
+        <div class="navs"><button class="ghost" id="gback">Redo</button><button class="primary" id="gnext">Next: round 2 →</button></div>`;
+      $("gback").onclick=()=>{G[1]=1;guide();};
+      $("gnext").onclick=()=>goRound(2);
     }
   } else {
+    const n=n2(), dl=CFG.dl;
     if(p===1){
-      g.innerHTML=`<div class="pg">STAGE 2 · 1 / 3</div>
-        <p class="q">A plant with no breakdowns (availability 100%). <b>3 machines</b>.<br>Today is a slow day: the order is <b>600 parts</b>.<br>Head office says: "Utilization is too low. Run the machines more."<br>What do you do?</p>
-        <div class="navs"><button class="primary" id="gA">Make only the order, then stop</button><button class="primary" id="gB">Run all 8 hours</button></div>
-        <button class="skip" id="gskip">Skip the guide and play freely</button>
-        <button class="skip" id="gs1">← Back to Stage 1</button>`;
-      $("gs1").onclick=()=>goStage(1);
+      g.innerHTML=`<div class="pg">Round 3, first half · 1 / 3</div>
+        <p class="q">A factory with no breakdowns (availability 100%). You have <b>${n} machines</b>.<br>Today is a slow day: the order is <b>${num(dl)} units</b>.<br>Management says: "Utilization is too low. Run the machines more."<br>What will you do?</p>
+        <div class="navs"><button class="primary" id="gA">Make only the order, then stop</button><button class="primary" id="gB">Run all ${hm(P.day)}</button></div>
+`;
       $("gA").onclick=()=>{gFull=false;G[2]=2;guide();}; $("gB").onclick=()=>{gFull=true;G[2]=2;guide();};
-      $("gskip").onclick=()=>{G[2]=0;freeMode();};
     } else if(p===2){
-      const rs=plan(2,3,600,false,gFull);
-      const draw=()=>{const s=tally(rs,600,T), fin=T>=P.day, K=T?s.g/(3*T):0;
-        g.innerHTML=`<div class="pg">STAGE 2 · 2 / 3 · ${gFull?"run all 8 hours":"make only the order"}</div>
-          <div class="machines">${barsHTML(rs,T)}</div>${ticks}
-          ${fin?`<div class="mini"><div class="meter"><div class="k">${RKs}</div><div class="v">${pc(K)}</div></div><div class="meter"><div class="k">Unsold parts</div><div class="v">${num(s.made-s.sold)}</div></div><div class="meter ${s.profit<0?"bad":""}"><div class="k">Profit</div><div class="v" style="font-size:1.1rem">${yen(s.profit)}</div></div></div>
-          <p class="say">${gFull?"Utilization hit 100%. But you made 840 parts nobody ordered, and the day ended in a loss.":"Utilization is only 42%. But you made a profit. What are the <b style=\"color:#9A6E00\">yellow sections</b>?"}</p>
-          <div class="navs"><button class="ghost" id="gother">${gFull?"Try making only the order":"Try running all 8 hours"}</button><button class="primary" id="gnext">What is yellow?</button></div>`:""}`;
+      const rs=plan(2,n,dl,false,gFull); let pushed=false;
+      const draw=()=>{const s=tally(rs,dl,T), fin=T>=P.day, K=T?s.g/(n*T):0;
+        if(fin&&!pushed){pushed=true; HS[3].push({d:dl,n,red:false,full:gFull,made:s.made,over:s.made-s.sold,short:s.short,B:1,K,profit:s.profit});}
+        g.innerHTML=`<div class="pg">Round 3, first half · 2 / 3 · ${gFull?`Run all ${hm(P.day)}`:"Make only the order"}</div>
+          <div class="machines">${barsHTML(rs,T)}</div>${ticks()}
+          ${fin?`<div class="mini"><div class="meter"><div class="k">${RK}</div><div class="v">${pc(K)}</div></div><div class="meter"><div class="k">Unsold</div><div class="v">${num(s.made-s.sold)}</div></div><div class="meter ${s.profit<0?"bad":""}"><div class="k">Profit</div><div class="v" style="font-size:1.1rem">${yen(s.profit)}</div></div></div>
+          <p class="say">${gFull?`Utilization rose to ${pc(K)}. But ${num(s.made-s.sold)} units were made that cannot be sold, and profit came to ${yen(s.profit)}.`:`Utilization is ${pc(K)}. Profit is ${yen(s.profit)}. There is a lot of paused time (<b style="color:#9A6E00">yellow</b>). Is that bad?`}</p>
+          <div class="navs"><button class="ghost" id="gother">${gFull?"Try making only the order":`Try running all ${hm(P.day)}`}</button><button class="primary" id="gnext">Next</button></div><div class="box" style="margin-top:12px">${histHTML(3)}</div>`:""}`;
         if(fin){$("gother").onclick=()=>{gFull=!gFull;guide();}; $("gnext").onclick=()=>{G[2]=3;guide();};}
       };
       animate(rs,draw,draw); draw();
     } else {
-      const a=tally(plan(2,3,600,false,false),600), b=tally(plan(2,3,600,false,true),600);
-      g.innerHTML=`<div class="pg">STAGE 2 · 3 / 3</div>
-        <p class="say">Yellow is time the machine is stopped because the order is done. It is not a problem.</p>${kinds()}
-        <div class="cwrap"><table class="cd"><thead><tr><th></th><th>Only the order</th><th>All 8 hours</th></tr></thead><tbody>
-          <tr><td>${RBs}</td><td class="r">100%</td><td class="r">100%</td></tr>
-          <tr><td>${RKs}</td><td class="r">${pc(a.g/(3*P.day))}</td><td class="r">${pc(b.g/(3*P.day))}</td></tr>
+      const a=tally(plan(2,n,dl,false,false),dl), b=tally(plan(2,n,dl,false,true),dl), nMin=ceilN(dl);
+      g.innerHTML=`<div class="pg">Round 3, first half · 3 / 3</div>
+        <p class="say">Paused time (yellow) is time when the machine is paused because its share of the order is done. It is not an abnormality.</p>${kinds()}
+        <div class="cwrap"><table class="cd"><thead><tr><th></th><th>Only the order</th><th>All ${hm(P.day)}</th></tr></thead><tbody>
+          <tr><td>${RB}</td><td class="r">100%</td><td class="r">100%</td></tr>
+          <tr><td>${RK}</td><td class="r">${pc(a.g/(n*P.day))}</td><td class="r">${pc(b.g/(n*P.day))}</td></tr>
           <tr><td>Profit</td><td class="r">${yen(a.profit)}</td><td class="r">${yen(b.profit)}</td></tr></tbody></table></div>
-        <p class="say">The order decides utilization. Filling yellow on a slow day is overproduction. Only when the order exactly matches capacity is 100% utilization not overproduction.</p><p class="say">But 600 parts could also be made with 2 machines (profit ${yen(tally(plan(2,2,600,false,false),600).profit)}). Yellow is not a problem in itself — whether you own too many machines is a separate question.</p>
-        <div class="navs"><button class="primary" id="gnext">Play freely</button></div>`;
+        <p class="say">The order decides utilization. On a slow day, running machines to fill the paused time (yellow) is overproduction. Only on a day when the order exactly matches capacity is 100% utilization not overproduction.</p>
+        <div class="navs"><button class="ghost" id="gback">Redo</button><button class="primary" id="gnext">Next: round 3, second half (try different orders) →</button></div>`;
+      $("gback").onclick=()=>{G[2]=1;guide();};
       $("gnext").onclick=()=>{G[2]=0;freeMode();};
     }
   }
 }
 
-/* ---------- free play ---------- */
-let FOUND1=false; const FOUND2=new Set(); let SUMSHOWN=false;
+/* ---------- Free play ---------- */
+let FOUND1=false; let FOUND2=new Set(); let SUMSHOWN=false;
 function goalUI(){
   const ok=t=>`<span style="color:var(--good);font-weight:700">✓ ${t}</span>`, no=t=>`<span class="sub">□ ${t}</span>`;
   if(stage===1){
-    $("goal").innerHTML=`<h3>Goal</h3><p style="margin:4px 0 0">Find the most profitable number of machines for this plant (with breakdowns).</p><p style="margin:6px 0 0">${FOUND1?ok("Found the most profitable number"):no("Not yet")}</p>`;
-    $("toS2").className=FOUND1?"primary":"ghost";
+    $("goal").innerHTML=`<h3>Goal</h3><p style="margin:4px 0 0">Find the most profitable number of machines for this factory (with breakdowns).</p><p style="margin:6px 0 0">${FOUND1?ok("Found the most profitable number"):no("Not yet")}</p>`;
+    $("nextR").className=FOUND1?"primary":"ghost";
   } else {
-    const L=[[1400,"Busy day"],[1000,"Normal day"],[600,"Slow day"]];
-    $("goal").innerHTML=`<h3>Goal</h3><p style="margin:4px 0 0">For each of the three orders, find the most profitable number of machines and way of running them.</p><p style="margin:6px 0 0;display:flex;gap:14px;flex-wrap:wrap">${L.map(([d,t])=>FOUND2.has(d)?ok(t):no(t)).join("")}</p>`;
-    $("showSum").className=FOUND2.size===3?"primary":"ghost";
+    $("goal").innerHTML=`<h3>Goal</h3><p style="margin:4px 0 0">For each of the three orders, find the most profitable number of machines and way of making.</p><p style="margin:6px 0 0;display:flex;gap:14px;flex-wrap:wrap">${DAYS().map(([d,t])=>FOUND2.has(d)?ok(t):no(t)).join("")}</p>`;
+    $("showSum").className=FOUND2.size>=new Set(DAYS().map(x=>x[0])).size?"primary":"ghost";
   }
 }
+function allFound(){ return DAYS().every(([d])=>FOUND2.has(d)); }
 function showSummary(done){
   const el=$("summary"); el.classList.remove("hide");
-  el.innerHTML=`<div class="pg">SUMMARY</div>
-    ${done?`<p class="say" style="color:var(--good);font-weight:700">You found the most profitable setup for all three orders.</p>`:""}
-    <p class="say">A machine that is not running is in one of two kinds of time.</p>${kinds()}
+  el.innerHTML=`<div class="pg">Summary</div>
+    ${done?`<p class="say" style="color:var(--good);font-weight:700">You found the most profitable number of machines for all three orders.</p>`:""}
+    <p class="say">There are two kinds of time when a machine is not running.</p>${kinds()}
     <ul style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px">
-      <li><b>Down</b> (red): fix it. Red makes you own extra machines to win back the time. ${RB} aims for 100%.</li>
-      <li><b>Idle</b> (yellow): that is fine. Make the order, then stop. ${RK} is set by the order and can be low.</li>
-      <li>Running machines just to fill yellow is overproduction. When there is a lot of yellow, ask whether you own more machines than you need.</li>
+      <li><b>A stalled factory</b> (red) must be fixed. With breakdowns, you own extra machines to win back the time. Aim for 100% ${RB.toLowerCase()}.</li>
+      <li><b>A paused factory</b> (yellow) is fine. Make the order, then stop. ${RK} depends on the order and can be low.</li>
+      <li>Running machines to fill paused time (yellow) is overproduction. When there is a lot of paused time, ask whether you own too many machines.</li>
+      ${ceilN(CFG.dl)<n2()?`<li>On a ${num(CFG.dl)}-unit day, ${ceilN(CFG.dl)} machines are enough (profit ${yen(tally(plan(2,ceilN(CFG.dl),CFG.dl,false,false),CFG.dl).profit)}). That makes more profit than keeping ${n2()}.</li>`:""}
     </ul>`;
   el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
 }
 function freeMode(){
   $("guide").classList.add("hide"); $("free").classList.remove("hide");
   $("demandChoices").classList.toggle("hide",stage!==2); $("opt1").classList.toggle("hide",stage!==1); $("opt2").classList.toggle("hide",stage!==2);
-  $("stageNav").classList.toggle("hide",stage!==1); $("toS1").classList.toggle("hide",stage!==2);
+  $("nextR").classList.toggle("hide",stage!==1); histUI();
   $("sumNav").classList.toggle("hide",stage!==2); if(stage!==2) $("summary").classList.add("hide");
   goalUI();
   syncFree(); idleFree();
 }
-function goStage(n){ stage=n; show(); document.querySelector(".wrap").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"}); }
+function goRound(r){ round=r; stage=r===3?2:1; if(r===1)G[1]=1; if(r===2){G[1]=0; noRed=false; N[1]=Math.min(P.maxN,ceilN(P.d1));} if(r===3)G[2]=1; show(); document.querySelector(".wrap").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"}); }
 function syncFree(){
-  $("orderN").innerHTML=`${num(demand())}<small>parts</small>`;
-  $("orderSub").textContent=stage===1?"Same every day":"Changes from day to day";
+  $("orderN").innerHTML=`${num(demand())}<small> units</small>`;
+  $("orderSub").textContent=stage===1?"The same every day":"Changes from day to day";
   document.querySelectorAll("#demandChoices button").forEach(b=>{b.setAttribute("aria-pressed",String(+b.dataset.d===D2)); b.disabled=running;});
-  $("noRed").setAttribute("aria-pressed",String(noRed)); $("noRed").textContent=noRed?"Bring red back (72 min of breakdowns)":"Remove red (availability 100%)";
+  $("noRed").setAttribute("aria-pressed",String(noRed)); $("noRed").textContent=noRed?`Bring breakdowns back (${hm(redTotal())} stalled)`:"Remove breakdowns (availability 100%)";
   $("mode0").setAttribute("aria-pressed",String(!full)); $("mode1").setAttribute("aria-pressed",String(full));
-  [$("noRed"),$("mode0"),$("mode1"),$("toS2"),$("toS1")].forEach(b=>b.disabled=running);
-  $("nv").innerHTML=`${N[stage]}<small>$100/day each</small>`;
+  [$("noRed"),$("mode0"),$("mode1"),$("again"),$("nextR")].forEach(b=>b.disabled=running);
+  $("nv").innerHTML=`${N[stage]}<small>${yen(P.dep)}/day</small>`;
   $("dn").disabled=running||N[stage]<=1; $("up").disabled=running||N[stage]>=P.maxN;
   $("start").disabled=running; $("start").textContent=running?"Running…":"Run the day";
   $("fast").classList.toggle("hide",!running);
 }
 function idleFree(){
   if(running) return;
-  rows=plan(stage,N[stage],demand(),noRed,full); T=0;
+  rows=plan(stage,N[stage],demand(),noRed,stage===2&&full); T=0;
   $("machines").innerHTML=barsHTML(rows,0);
   ["result","money","calcData"].forEach(id=>$(id).classList.add("hide"));
 }
 function startFree(){
-  rows=plan(stage,N[stage],demand(),noRed,full); fast=false; $("fast").setAttribute("aria-pressed","false");
+  rows=plan(stage,N[stage],demand(),noRed,stage===2&&full); fast=false; $("fast").setAttribute("aria-pressed","false");
   ["result","money","calcData"].forEach(id=>$(id).classList.add("hide"));
   animate(rows,()=>{$("machines").innerHTML=barsHTML(rows,T); syncFree();},finishFree); syncFree();
 }
 function finishFree(){
   syncFree();
-  const d=demand(), s=tally(rows,d), n=s.n, B=s.g+s.r?s.g/(s.g+s.r):1, K=s.g/(n*P.day), bst=stage===2?[best(2,d,false,false),best(2,d,false,true)].reduce((a,b)=>b.profit>a.profit?b:a):best(stage,d,noRed,full);
-  const g=s.profit>=bst.profit?"S":s.profit>=bst.profit*0.9?"A":s.profit>=0?"B":"C";
+  const d=demand(), s=tally(rows,d), n=s.n, B=s.g+s.r?s.g/(s.g+s.r):1, K=s.g/(n*P.day), bst=stage===2?[best(2,d,false,false),best(2,d,false,true)].reduce((a,b)=>b.profit>a.profit?b:a):best(stage,d,noRed,false);
+  const g=s.profit>=bst.profit-1e-6?"S":(bst.profit>0&&s.profit>=bst.profit*0.9)?"A":s.profit>=0?"B":"C";
   let msg;
   if(stage===1){
-    if(s.short) msg=`${num(s.short)} parts short of the order. That is the output lost to red (${hm(redPer(rows))} per machine, ${hm(s.r)} across ${s.n} machines).`;
-    else if(!noRed) msg=`The order was delivered. But with red (${hm(redPer(rows))} per machine), availability is ${pc(B)}. Use "Remove red" to see how many machines you would need without it.`;
-    else msg=`Without red, ${best(1,d,true,false).n} machines are enough. With red, you need ${best(1,d,false,false).n}. The difference is what red costs every day.`;
+    if(s.short) msg=`${num(s.short)} units short of the order. ${s.r?`The breakdowns (${hm(redPer(rows))} per machine, ${hm(s.r)} in total across ${s.n} machines) took that time away.`:"The machines' capacity itself is not enough for the order."}`;
+    else if(!noRed) msg=`The order was met. ${s.r?`Because of the breakdowns (${hm(redPer(rows))} per machine), availability is ${pc(B)}. `:""}Press "Remove breakdowns" and compare how many machines you would need.`;
+    else msg=`Without breakdowns, ${best(1,d,true,false).n} machines are enough. With breakdowns, you need ${best(1,d,false,false).n}. That difference is the daily cost of breakdowns.`;
   } else {
-    if(full) msg=`Utilization is ${pc(K)}. But ${num(s.made-s.sold)} parts were left unsold, and their materials (${yen((s.made-s.sold)*P.mat)}) were simply lost.`;
-    else if(s.short) msg=`${num(s.short)} parts short of the order. The machines do not have enough capacity for it.`;
-    else if(K<0.995) msg=`Utilization is ${pc(K)}, but availability is still ${pc(B)}. Yellow is time stopped because the order is done — not a problem. Whether you own too many machines is a separate question. Try fewer.`;
-    else msg=`The order matches capacity, so there is almost no yellow. On days like this, 100% utilization is not overproduction. What matters is building to the order, not pushing utilization up.`;
+    if(full) msg=`Utilization is ${pc(K)}. ${s.made>s.sold?`But ${num(s.made-s.sold)} units are left unsold, and their material, ${yen((s.made-s.sold)*P.mat)}, is a complete loss.`:""}`;
+    else if(s.short) msg=`${num(s.short)} units short of the order. The machines' capacity itself is not enough for the order.`;
+    else if(K<0.995) msg=`Utilization is ${pc(K)}. But availability stays at ${pc(B)}. Paused time (yellow) is time the machines are paused because the order is done. It is not an abnormality. Whether you own too many machines is a separate question. Try using fewer machines.`;
+    else msg=`The order matches capacity almost exactly, so there is almost no paused time (yellow). On a day like this, 100% utilization is not overproduction. What matters is not raising utilization but making what the order needs.`;
   }
   const r=$("result"); r.classList.remove("hide");
-  r.innerHTML=`<div class="grade"><div class="letter ${g}">${g}</div><div><p>Today's profit</p><p class="big">${yen(s.profit)}</p><p class="note">${g==="S"?"<b style=\"color:var(--good)\">This is the most profitable setup for this order</b>":`Profit at the best setup: ${yen(bst.profit)}`}</p></div></div>
-    <div class="mini"><div class="meter ${B<1?"bad":""}"><div class="k">${RBs}</div><div class="v">${pc(B)}</div></div><div class="meter"><div class="k">${RKs}</div><div class="v">${pc(K)}</div></div><div class="meter ${s.short?"bad":""}"><div class="k">Made / ordered</div><div class="v" style="font-size:1rem">${num(s.made)} / ${num(d)}</div></div></div>
+  r.innerHTML=`<div class="grade"><div class="letter ${g}">${g}</div><div><p>Today's profit</p><p class="big">${yen(s.profit)}</p><p class="note">${g==="S"?"<b style=\"color:var(--good)\">This is the most profitable number for this order</b>":`Best possible profit ${yen(bst.profit)}`}</p></div></div>
+    <div class="mini"><div class="meter ${B<1?"bad":""}"><div class="k">${RB}</div><div class="v">${pc(B)}</div></div><div class="meter"><div class="k">${RK}</div><div class="v">${pc(K)}</div></div><div class="meter ${s.short?"bad":""}"><div class="k">Made / order</div><div class="v" style="font-size:1rem">${num(s.made)} / ${num(d)}</div></div></div>
     <div class="lesson"><p>${msg}</p></div>
     <div class="lesson trainers"><h4>Using it in a class or workshop?</h4><p>The <a href="/games/availability-vs-utilization/#pro">Pro edition</a> lets you change working time, capacity, breakdowns, orders and prices to fit your own plant ($29). More games are at <a href="/#games">Mendomi Lab</a>.</p><p style="margin-top:6px">Want it adapted to your own plant or course, or just want to talk it through? <a href="/consult/" target="_blank" rel="noopener">Get in touch (the first reply is free) →</a></p></div>`;
   $("ledger").innerHTML=
-    `<tr><td>Sales<br><small>${num(s.sold)} parts delivered × $1.00</small></td><td>${yen(s.sales)}</td></tr>`+
-    `<tr><td class="minus">Materials<br><small>${num(s.made)} parts made × $0.40</small></td><td class="minus">−${yen(s.mat)}</td></tr>`+
-    `<tr><td class="minus">Depreciation<br><small>${n} machine${n>1?"s":""} × $100 (paid even when stopped)</small></td><td class="minus">−${yen(s.dep)}</td></tr>`+
-    `<tr><td class="minus">Shortage cost<br><small>${num(s.short)} parts short × $2.00</small></td><td class="minus">−${yen(s.sh)}</td></tr>`+
+    `<tr><td>Sales<br><small>${num(s.sold)} units shipped × ${yen(P.price)}</small></td><td>${yen(s.sales)}</td></tr>`+
+    `<tr><td class="minus">Material<br><small>${num(s.made)} units made × ${yen(P.mat)}</small></td><td class="minus">−${yen(s.mat)}</td></tr>`+
+    `<tr><td class="minus">Overhead (such as depreciation)<br><small>${n} machines × ${yen(P.dep)} (charged even when paused)</small></td><td class="minus">−${yen(s.dep)}</td></tr>`+
+    `<tr><td class="minus">Shortage loss<br><small>${num(s.short)} units short × ${yen(P.short)}</small></td><td class="minus">−${yen(s.sh)}</td></tr>`+
     `<tr class="total"><td>Today's profit</td><td>${yen(s.profit)}</td></tr>`;
   $("calcBody").innerHTML=`<div class="cwrap"><table class="cd"><tbody>
-    <tr><td>Time</td><td>green ${hm(s.g)} + yellow ${hm(s.y)} + red ${hm(s.r)} = ${n} machine${n>1?"s":""} × 8 h<small>Machine time added up across all machines</small></td></tr>
-    <tr><td>Availability<small>bekidō-ritsu</small></td><td>green ${hm(s.g)} ÷ (green ${hm(s.g)} + red ${hm(s.r)}) = <b>${pc(B)}</b></td></tr>
-    <tr><td>Utilization<small>kasedō-ritsu</small></td><td>green ${hm(s.g)} ÷ (${n} × 8 h) = <b>${pc(K)}</b></td></tr>
+    <tr><td>Time breakdown</td><td>green ${hm(s.g)} + yellow ${hm(s.y)} + red ${hm(s.r)} = ${n} machines × ${hm(P.day)}<small>total time added up across all machines</small></td></tr>
+    <tr><td>Availability<small>Japanese reading: bekidō-ritsu</small></td><td>green ${hm(s.g)} ÷ (green ${hm(s.g)} + red ${hm(s.r)}) = <b>${pc(B)}</b></td></tr>
+    <tr><td>Utilization<small>Japanese reading: kasedō-ritsu</small></td><td>green ${hm(s.g)} ÷ (${n} machines × ${hm(P.day)}) = <b>${pc(K)}</b></td></tr>
     <tr><td>Profit</td><td>${yen(s.sales)} − ${yen(s.mat)} − ${yen(s.dep)} − ${yen(s.sh)} = <b>${yen(s.profit)}</b></td></tr>
-    <tr><td>Grade</td><td>profit ${yen(s.profit)} / profit at the best setup ${yen(bst.profit)} = <b>${g}</b><small>S: the same / A: 90% or more / B: any profit / C: a loss</small></td></tr></tbody></table></div>`;
+    <tr><td>Rank</td><td>profit ${yen(s.profit)} / best possible profit ${yen(bst.profit)} = <b>${g}</b><small>S: same / A: 90% or more / B: in the black / C: in the red</small></td></tr></tbody></table></div>`;
+  if(round===2||round===3){ HS[round].push({d,n,red:!noRed,full,made:s.made,over:s.made-s.sold,short:s.short,B,K,profit:s.profit}); histUI(); }
   if(g==="S"){ if(stage===1&&!noRed) FOUND1=true; if(stage===2) FOUND2.add(d); }
   goalUI();
-  if(stage===2&&FOUND2.size===3&&!SUMSHOWN){ SUMSHOWN=true; showSummary(true); }
+  if(stage===2&&allFound()&&!SUMSHOWN){ SUMSHOWN=true; showSummary(true); }
   $("money").classList.remove("hide"); $("calcData").classList.remove("hide");
   r.scrollIntoView({behavior:reduce?"auto":"smooth",block:"nearest"});
 }
 
-/* ---------- common ---------- */
-function show(){
-  $("t1").setAttribute("aria-pressed",String(stage===1)); $("t2").setAttribute("aria-pressed",String(stage===2));
-  $("rules").innerHTML=RULES[stage].map(x=>`<li>${x}</li>`).join("");
-  clearInterval(timer); timer=null; running=false; lock();
-  if(G[stage]) guide(); else freeMode();
+function histUI(){
+  const h=$("hist"); if(round===1||!HS[round].length){h.classList.add("hide"); return;}
+  h.classList.remove("hide"); h.innerHTML=histHTML(round);
 }
-$("t1").onclick=()=>{stage=1; show();};
-$("t2").onclick=()=>{stage=2; show();};
+function histHTML(rd){
+  const HIST=HS[rd], r3=rd===3;
+  const head=r3?`<th>Order</th><th>Machines</th><th>How</th><th>Made</th><th>Unsold</th><th>Short</th><th>${RK}</th><th>Profit</th>`:`<th>Machines</th><th>Breakdowns</th><th>Made</th><th>Short</th><th>${RB}</th><th>${RK}</th><th>Profit</th>`;
+  const row=x=>r3?`<td class="r">${num(x.d)}</td><td class="r">${x.n}</td><td>${x.full?`All ${hm(P.day)}`:"Only the order"}</td><td class="r">${num(x.made)}</td><td class="r">${num(x.over)}</td><td class="r">${num(x.short)}</td><td class="r">${pc(x.K)}</td><td class="r">${yen(x.profit)}</td>`:`<td class="r">${x.n}</td><td>${x.red?"Yes":"No"}</td><td class="r">${num(x.made)}</td><td class="r">${num(x.short)}</td><td class="r">${pc(x.B)}</td><td class="r">${pc(x.K)}</td><td class="r">${yen(x.profit)}</td>`;
+  return `<h3>Comparison table (in the order you ran them)</h3><div class="cwrap"><table class="cd"><thead><tr>${head}</tr></thead><tbody>${HIST.map(x=>`<tr>${row(x)}</tr>`).join("")}</tbody></table></div>`;
+}
+
+/* ---------- Settings panel ---------- */
+function buildSettings(){
+  $("sgrid").innerHTML=FIELDS.map(f=>f[0]==="h"?`<h5>${f[1]}</h5>`:
+   `<label>${f[1]}<input id="f_${f[0]}" ${f[0]==="cur"?'type="text" maxlength="4"':`type="number" min="${f[2]}" max="${f[3]}" step="${f[4]}"`} value="${CFG[f[0]]}"></label>`).join("");
+}
+function readSettings(){
+  const c=JSON.parse(JSON.stringify(CFG)); let bad=null;
+  for(const f of FIELDS){ if(f[0]==="h") continue;
+    const el=$("f_"+f[0]);
+    if(f[0]==="cur"){c.cur=(el.value||"$").slice(0,4); continue;}
+    const v=Number(el.value);
+    if(el.value===""||!isFinite(v)||v<f[2]||v>f[3]){bad=f[1]; break;}
+    c[f[0]]=f[4]===1?Math.round(v):v;
+  }
+  if(!bad && c.day*c.perH/60<1) bad="With these settings a machine cannot make even one unit a day (working time or units per hour)";
+  return bad?{bad}:{c};
+}
+function useCfg(c,msg){
+  CFG=c; applyCfg(); staticText(); 
+  N[1]=Math.min(P.maxN,ceilN(P.d1)); N[2]=Math.min(P.maxN,ceilN(CFG.dm)); D2=CFG.dl;
+  FOUND1=false; FOUND2=new Set(); SUMSHOWN=false; $("summary").classList.add("hide");
+  HS[2]=[]; HS[3]=[]; round=1; stage=1; G[1]=1; G[2]=1; noRed=false; full=false; show();
+  $("smsg").textContent=msg||"";
+}
+
+/* ---------- Common ---------- */
+function show(){
+  [1,2,3].forEach(i=>$("t"+i).setAttribute("aria-pressed",String(round===i)));
+  $("rules").innerHTML=rulesFor(stage).map(x=>`<li>${x}</li>`).join("");
+  clearInterval(timer); timer=null; running=false; lock();
+  if(round===2) freeMode(); else if(G[stage]) guide(); else freeMode();
+}
+$("t1").onclick=()=>goRound(1);
+$("t2").onclick=()=>goRound(2);
+$("t3").onclick=()=>goRound(3);
 $("dn").onclick=()=>{N[stage]=Math.max(1,N[stage]-1); syncFree(); idleFree();};
 $("up").onclick=()=>{N[stage]=Math.min(P.maxN,N[stage]+1); syncFree(); idleFree();};
 $("noRed").onclick=()=>{noRed=!noRed; syncFree(); idleFree();};
 $("mode0").onclick=()=>{full=false; syncFree(); idleFree();};
 $("mode1").onclick=()=>{full=true; syncFree(); idleFree();};
-document.querySelectorAll("#demandChoices button").forEach(b=>b.onclick=()=>{D2=+b.dataset.d; syncFree(); idleFree();});
 $("start").onclick=startFree;
 $("fast").onclick=()=>{fast=!fast; $("fast").setAttribute("aria-pressed",String(fast));};
-$("toS2").onclick=()=>goStage(2);
-$("showSum").onclick=()=>showSummary(FOUND2.size===3);
-$("toS1").onclick=()=>goStage(1);
-$("replay").onclick=()=>{G[stage]=1; show();};
+$("nextR").onclick=()=>goRound(3);
+$("again").onclick=()=>{ if(round===2){HS[2]=[]; goRound(2);} else {D2=CFG.dl; full=false; N[2]=Math.min(P.maxN,ceilN(CFG.dm)); HS[3]=[]; FOUND2=new Set(); SUMSHOWN=false; $("summary").classList.add("hide"); freeMode();} };
+$("showSum").onclick=()=>showSummary(allFound());
+staticText(); 
+N[1]=Math.min(P.maxN,ceilN(P.d1)); N[2]=Math.min(P.maxN,ceilN(CFG.dm));
 show();
 })();
 </script>
