@@ -175,6 +175,13 @@ table.cd tr.sum td{font-weight:700;border-bottom:none}
 .skip{background:none;border:none;color:var(--muted);font-family:var(--body);font-size:.82rem;text-decoration:underline;cursor:pointer;padding:4px 0;align-self:flex-start}
 .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .hide{display:none!important}
+.pro{font-family:var(--num);font-size:.9rem;vertical-align:middle;background:var(--tape);color:var(--tape-ink,var(--fg));padding:2px 8px;border-radius:4px}
+.settings .hint{margin:8px 0;color:var(--muted);font-size:.82rem}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 12px;margin:8px 0 12px}
+.sgrid label{display:flex;flex-direction:column;font-size:.75rem;color:var(--muted);gap:2px}
+.sgrid input{font-family:var(--num);font-size:.95rem;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg);width:100%}
+.sgrid h5{grid-column:1/-1;margin:6px 0 0;font-size:.82rem;color:var(--fg)}
+.settings .actions{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 
 <div class="wrap">
@@ -184,9 +191,10 @@ table.cd tr.sum td{font-weight:700;border-bottom:none}
   </header>
   <p class="mission">設備が止まっている時間には、<b>直すべき停止</b>と<b>止めておいていい停止</b>がある。</p>
 
-  <div class="tabs hide" role="group" aria-label="ステージ">
-    <button id="t1" aria-pressed="true"><small>STAGE 1</small>赤：止まってしまう時間</button>
-    <button id="t2" aria-pressed="false"><small>STAGE 2</small>黄：止めている時間</button>
+  <div class="tabs" role="group" aria-label="研修の回">
+    <button id="t1" aria-pressed="true"><small>1回目</small>台数を決めて動かす</button>
+    <button id="t2" aria-pressed="false"><small>2回目</small>条件を変えてくらべる</button>
+    <button id="t3" aria-pressed="false"><small>3回目</small>注文が変わったら何台？</button>
   </div>
 
   <details class="info">
@@ -194,10 +202,10 @@ table.cd tr.sum td{font-weight:700;border-bottom:none}
     <ul id="rules"></ul>
   </details>
 
-  <!-- 紙芝居（最初の1回） -->
+  <!-- 1回目・3回目の前半 -->
   <section class="guide" id="guide" aria-live="polite"></section>
 
-  <!-- 自由にためす -->
+  <!-- 2回目・3回目の後半 -->
   <div class="flow hide" id="free">
     <div class="box" id="goal"></div>
     <div class="box">
@@ -205,19 +213,15 @@ table.cd tr.sum td{font-weight:700;border-bottom:none}
         <div><h3>今日の注文</h3><div class="sub" id="orderSub"></div></div>
         <div class="order" id="orderN"></div>
       </div>
-      <div class="choices hide" id="demandChoices">
-        <button data-d="1400">多い日 1,400個</button>
-        <button data-d="1000">ふつうの日 1,000個</button>
-        <button data-d="600">少ない日 600個</button>
-      </div>
+      <div class="choices hide" id="demandChoices"></div>
     </div>
     <div class="box">
       <div class="row">
-        <div><h3>設備</h3><div class="sub">1台 8時間で<b>480個</b>・減価償却 <b>1台1日¥10,000</b></div></div>
+        <div><h3>設備</h3><div class="sub" id="machSub"></div></div>
         <div class="stepper"><button id="dn" aria-label="設備を減らす">−</button><output id="nv"></output><button id="up" aria-label="設備を増やす">＋</button></div>
       </div>
       <div class="choices" id="opt1"><button id="noRed" aria-pressed="false"></button></div>
-      <div class="choices hide" id="opt2"><button id="mode0" aria-pressed="true">注文の分だけつくって止める</button><button id="mode1" aria-pressed="false">8時間ぜんぶ動かす</button></div>
+      <div class="choices hide" id="opt2"><button id="mode0" aria-pressed="true">注文の分だけつくって止める</button><button id="mode1" aria-pressed="false"></button></div>
     </div>
     <div class="actions">
       <button class="primary" id="start">1日を動かす</button>
@@ -225,27 +229,26 @@ table.cd tr.sum td{font-weight:700;border-bottom:none}
     </div>
     <div class="box">
       <div class="machines" id="machines"></div>
-      <div class="ticks"><span>8:00</span><span>12:00</span><span>16:00</span></div>
+      <div class="ticks" id="ticksFree"></div>
       <div class="legend" style="margin-top:8px"><span><i style="background:var(--run)"></i>つくっている</span><span><i style="background:var(--hold)"></i>止めている</span><span><i style="background:var(--down)"></i>止まってしまった</span></div>
     </div>
     <section class="result hide" id="result"></section>
-    <div class="navs" id="stageNav"><button class="ghost" id="toS2">次へ：ステージ2（黄：止めている時間）→</button></div>
+    <div class="box hide" id="hist"></div>
+    <div class="navs" id="stageNav"><button class="ghost" id="again">やり直す</button><button class="primary" id="nextR">次へ：3回目 →</button></div>
     <details class="info hide" id="money"><summary>お金の内訳</summary><table class="ledger" aria-label="今日の損益"><tbody id="ledger"></tbody></table></details>
     <details class="info hide" id="calcData"><summary>計算式（データ入り）</summary><div id="calcBody"></div></details>
     <div class="navs hide" id="sumNav"><button class="ghost" id="showSum">まとめを見る</button></div>
     <section class="guide hide" id="summary"></section>
-    <button class="skip" id="toS1">← ステージ1にもどる</button>
-    <button class="skip" id="replay">説明つきで最初からやりなおす</button>
   </div>
 
   <details class="info">
     <summary>解説（答えのヒントを含みます）</summary>
     <ul>
       <li><b>ひとつの数字だけで見ると</b>：設備の動きをひとつの数字だけで見ると、故障で止まった時間も、注文がなくて止めた時間も、同じ「停止」として扱われてしまうことがある。トヨタでは、設備を動かすべきときに動けたかを見る「可動率」と、注文に対して設備をどれだけ動かしたかを見る「稼働率」を区別する。</li>
-      <li><b><ruby>可動率<rt>べきどうりつ</rt></ruby></b>：動かしたいときに、ちゃんと動けた割合。赤だけを見る。赤は異常なので、100%をめざす。</li>
+      <li><b><ruby>可動率<rt>べきどうりつ</rt></ruby></b>：動かしたいときに、ちゃんと動けた割合。故障で止まった時間（赤）だけを見る。故障は異常なので、100%をめざす。</li>
       <li><b><ruby>稼働率<rt>かせどうりつ</rt></ruby></b>：設備の能力に対して、どれだけ動かしたか。注文で決まるので、低くてもいい。注文と設備の能力がちょうど合う日は100%でも造りすぎにならない。大事なのは稼働率を上げることではなく、注文に合わせてつくること。</li>
-      <li><b>赤のお金</b>：赤があると、その分を取り返すために設備を多めに持つことになる。赤は「設備を買いすぎる」という形でお金になっている。</li>
-      <li><b>黄のお金</b>：黄は「つくらなくていい分をつくらなかった」時間。ここを埋めようとして動かすと、売れない物ができる（造りすぎ）。ただし黄が多いときは、注文に対して設備を持ちすぎていないかを別に考える（設備は止めていても減価償却がかかる）。</li>
+      <li><b>故障のお金</b>：故障があると、その分を取り返すために設備を多めに持つことになる。故障は「設備を持ちすぎる」という形でお金になっている。</li>
+      <li><b>止めている時間のお金</b>：止めている時間（黄）は「つくらなくていい分をつくらなかった」時間。ここを埋めようとして動かすと、売れない物ができる（造りすぎ）。ただし止めている時間が多いときは、注文に対して設備を持ちすぎていないかを別に考える（設備は止めていても間接費（減価償却など）がかかる）。</li>
       <li><b>読み分け</b>：どちらも「かどうりつ」と読めるので、トヨタでは可動率を「べきどうりつ」、稼働率を「かせどうりつ」と読んで、耳で聞いても区別する。</li>
       <li><b>色</b>：このゲームでの表し方。緑＝つくっている・黄＝注文の分をつくり終えて止めている・赤＝故障で止まっている。工場の表示ランプの色の決め方は、工場や設備ごとにちがう。</li>
       <li><b>分母に注意</b>：「稼働率」の分母は会社や分野でちがう。故障の時間を分母から引くと 故障しても数字が下がらない。このゲームは定時の能力を分母にするTPSの定義で計算している。<a href="../../games/kadou/#bunbo">くわしくはこちら</a></li>
@@ -254,43 +257,48 @@ table.cd tr.sum td{font-weight:700;border-bottom:none}
 
   <details class="info">
     <summary>計算式</summary>
-    <ul>
-      <li><b>可動率</b> ＝ つくっていた時間（緑）÷（つくっていた時間（緑）＋ 止まってしまった時間（赤））</li>
-      <li><b>稼働率</b> ＝ つくっていた時間（緑）÷（台数 × 8時間）</li>
-      <li><b>売上</b> ＝ 注文に出せた数 × ¥100（注文より多くつくっても売れない）</li>
-      <li><b>材料費</b> ＝ つくった数 × ¥40</li>
-      <li><b>減価償却</b> ＝ 台数 × ¥10,000（動かしても止めても同じ）</li>
-      <li><b>欠品の損</b> ＝ 注文に足りなかった数 × ¥200（急ぎの運送やお客さんへの対応にかかる費用。トヨタの決まった数字ではなく、ゲーム上の仮の金額）</li>
-      <li><b>利益</b> ＝ 売上 − 材料費 − 減価償却 − 欠品の損</li>
-      <li><b>ランク</b> S：この条件でいちばんいい台数と同じ利益／A：その90%以上／B：黒字／C：赤字</li>
-    </ul>
+    <ul id="formList"></ul>
   </details>
 
   <footer class="titleblock" aria-label="表題欄">
     <div class="cell name tb-name"><span>名称</span><b>止まる工場・止める工場</b></div>
     <div class="cell tb-no"><span>図番</span><b>TSK-K01</b></div>
-    <div class="cell tb-rev"><span>改訂</span><b>Rev.1.00</b></div>
-    <div class="cell tb-date"><span>日付</span><b>2026.11.25</b></div>
+    <div class="cell tb-rev"><span>改訂</span><b>Rev.2.00</b></div>
+    <div class="cell tb-date"><span>日付</span><b>2026.12.31</b></div>
     <div class="cell tb-des"><span>設計</span><b>A&amp;T Works</b></div>
     <div class="cell tb-stg"><span>工程</span><b>番外編</b></div>
     <div class="cell tb-tt"><span>設備</span><b>1台 480個/日</b></div>
-    <div class="cell seal"><span>検印</span><div class="stampbox"><div class="hanko" aria-label="検印 1.00"><span class="k">検</span><span class="v">1.00</span></div></div></div>
+    <div class="cell seal"><span>検印</span><div class="stampbox"><div class="hanko" aria-label="検印 2.00"><span class="k">検</span><span class="v">2.00</span></div></div></div>
   </footer>
-</div>
+  </div>
 
 <script>
 (function(){
+/* ---------- 設定（Pro） ---------- */
+// 時間はすべて分。0＝始業
+const DEF_CFG={start:8,day:480,perH:60,dep:10000,maxN:6,a1:110,l1:36,a2:300,l2:36,d1:1350,dh:1400,dm:1000,dl:600,price:100,mat:40,short:200,cur:"¥"};
+const SKEY="kadou-pro-settings";
+const FIELDS=[["h","設備"],["start","始業の時刻（時）",0,23,1],["day","1日の稼働時間（分）",60,1440,1],["perH","1台が1時間につくる数",1,100000,0.1],["dep","1台1日の間接費（設備の減価償却など）",0,1e9,1],["maxN","設備の台数の上限",2,20,1],
+ ["h","1回目・2回目の故障（始業から何分後に・何分止まる。長さ0で故障なし）"],["a1","1つ目の故障：始まる時刻（分後）",0,1440,1],["l1","1つ目の故障：止まる長さ（分）",0,1440,1],["a2","2つ目の故障：始まる時刻（分後）",0,1440,1],["l2","2つ目の故障：止まる長さ（分）",0,1440,1],
+ ["h","注文（1日の数）"],["d1","1回目・2回目の注文",1,1e7,1],["dh","3回目：多い日",1,1e7,1],["dm","3回目：ふつうの日",1,1e7,1],["dl","3回目：少ない日",1,1e7,1],
+ ["h","お金"],["price","1個の売値",0,1e9,0.01],["mat","1個の材料費",0,1e9,0.01],["short","欠品1個の損",0,1e9,0.01],["cur","通貨の記号"]];
+let CFG=JSON.parse(JSON.stringify(DEF_CFG));
+const P={};
+let DOWN=[];
+function applyCfg(){
+  Object.assign(P,{day:CFG.day,rate:CFG.perH/60,price:CFG.price,mat:CFG.mat,dep:CFG.dep,short:CFG.short,d1:CFG.d1,maxN:CFG.maxN});
+  P.cap=Math.floor(P.day*P.rate+1e-9);
+  DOWN=[[CFG.a1,CFG.l1],[CFG.a2,CFG.l2]].filter(([a,l])=>l>0&&a<P.day);
+}
+applyCfg();
+
 /*SIM-START*/
-// 時間はすべて分。0＝8:00、480＝16:00
-const P={day:480,cap:480,price:100,mat:40,dep:10000,short:200,d1:1350,maxN:6};
-// ステージ1：どの設備も同じ時刻に止まってしまう（合計72分）
-const DOWN=[[110,36],[300,36]];
 function plan(stage,n,demand,noRed,full){
   const red=stage===1&&!noRed, base=Math.floor(demand/n), extra=demand%n, rows=[];
   for(let m=0;m<n;m++){
-    const tgt=full?P.cap:base+(m<extra?1:0); let p=0; const st=[];
+    const tgt=full?P.cap:Math.min(P.cap,base+(m<extra?1:0)); let p=0; const st=[]; st.made=0;
     for(let t=0;t<P.day;t++){
-      if(p<tgt){ if(red&&DOWN.some(([a,l])=>t>=a&&t<a+l)) st.push("r"); else {st.push("g"); p++;} }
+      if(p<tgt-1e-9){ if(red&&DOWN.some(([a,l])=>t>=a&&t<a+l)) st.push("r"); else {st.push("g"); p=Math.min(tgt,p+P.rate);} }
       else st.push("y");
     }
     rows.push(st);
@@ -300,53 +308,82 @@ function plan(stage,n,demand,noRed,full){
 function tally(rows,demand,upTo){
   const T=upTo==null?P.day:upTo; let g=0,r=0,y=0;
   for(const st of rows) for(let t=0;t<T;t++){ if(st[t]==="g")g++; else if(st[t]==="r")r++; else y++; }
-  const made=g, sold=Math.min(made,demand), short=demand-sold, n=rows.length;
+  const made=Math.floor(g*P.rate+1e-9), sold=Math.min(made,demand), short=demand-sold, n=rows.length;
   const sales=sold*P.price, mat=made*P.mat, dep=n*P.dep, sh=short*P.short;
   return {g,r,y,made,sold,short,n,sales,mat,dep,sh,profit:sales-mat-dep-sh};
 }
 function best(stage,demand,noRed,full){
-  let b=-1e12,bn=1;
-  for(let n=1;n<=P.maxN;n++){const p=tally(plan(stage,n,demand,noRed,full),demand).profit; if(p>b){b=p;bn=n;}}
+  let b=-1e18,bn=1;
+  for(let n=1;n<=P.maxN;n++){const p=tally(plan(stage,n,demand,noRed,full),demand).profit; if(p>b+1e-9){b=p;bn=n;}}
   return {profit:b,n:bn};
 }
 /*SIM-END*/
 
 const $=id=>document.getElementById(id);
-const yen=v=>(v<0?"−¥":"¥")+Math.round(Math.abs(v)).toLocaleString("ja-JP");
+const yenZero=()=>/^(¥|￥|円)$/.test(CFG.cur);
+const yen=v=>{const z=yenZero()?0:2; return (v<-0.004?"−":"")+CFG.cur+Math.abs(v).toLocaleString("ja-JP",{minimumFractionDigits:z,maximumFractionDigits:z});};
 const num=v=>Math.round(v).toLocaleString("ja-JP");
 const pc=v=>Math.round(v*100)+"%";
 const hm=m=>{m=Math.round(m); return m>=60?`${Math.floor(m/60)}時間${m%60?(m%60)+"分":""}`:`${m}分`;};
+const clock=m=>{const t=CFG.start*60+Math.round(m); return `${Math.floor(t/60)%24}:${String(t%60).padStart(2,"0")}`;};
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const redPer=rs=>Math.max(...rs.map(st=>st.filter(x=>x==="r").length));
 const RB=`<ruby>可動率<rt>べきどうりつ</rt></ruby>`, RK=`<ruby>稼働率<rt>かせどうりつ</rt></ruby>`;
+const ceilN=d=>Math.max(1,Math.ceil(d/Math.max(1,P.cap)));
+const redTotal=()=>DOWN.reduce((a,[s,l])=>a+Math.min(l,P.day-s),0);
 
-let stage=1;
-const G={1:1,2:1};            // 紙芝居のページ（1〜3、0＝自由にためす）
+let stage=1, round=1; const HS={1:[],2:[],3:[]};
+const G={1:1,2:1};
 const N={1:3,2:3};
-let D2=600, noRed=false, full=false;
+let D2=CFG.dl, noRed=false, full=false;
 let rows=null, T=0, timer=null, running=false, fast=false, gFull=null;
 const demand=()=>stage===1?P.d1:D2;
+const DAYS=()=>[[CFG.dh,"多い日"],[CFG.dm,"ふつうの日"],[CFG.dl,"少ない日"]];
+// ステージ2の紙芝居：多い日に合わせた台数で、少ない日を動かす
+const n2=()=>Math.min(P.maxN,ceilN(CFG.dh));
 
-const RULES={
-1:["設備1台は1分で1個、8:00〜16:00の<b>8時間で480個</b>つくれる。残業はない。注文はどの設備にも同じだけ分ける。",
-   "つくっているあいだ、設備は<b>9:50と13:00</b>に36分ずつ故障で止まってしまう（1台あたり最大<b>72分</b>）。そのあいだはつくれない。故障が起きる時刻は、くらべやすいように全部の設備で同じ。ただし、注文の分をつくり終えて止めている設備は、故障の対象にならない。",
+function rulesFor(st){
+  const downTxt=DOWN.length?DOWN.map(([a,l])=>`<b>${clock(a)}</b>から${l}分`).join("と"):"なし";
+  return st===1?[
+   `設備1台は1時間に${num(CFG.perH)}個、${clock(0)}〜${clock(P.day)}の<b>${hm(P.day)}で${num(P.cap)}個</b>つくれる。残業はない。注文はどの設備にも同じだけ分ける。`,
+   `つくっているあいだ、設備は ${downTxt} 故障で止まってしまう（1台あたり最大<b>${hm(redTotal())}</b>）。そのあいだはつくれない。故障が起きる時刻は、くらべやすいように全部の設備で同じ。ただし、注文の分をつくり終えて止めている設備は、故障の対象にならない。`,
    "注文の分をつくり終えた設備は止める。",
-   "売値1個¥100・材料費1個¥40・減価償却1台1日¥10,000（止めていてもかかる）・注文に足りない分は1個¥200の損（急ぎの運送やお客さんへの対応にかかる費用。ゲーム上の仮の金額）。"],
-2:["故障はない（<b>可動率100%</b>）。設備1台は8時間で480個つくれる。残業はない。",
-   "注文は日によって変わる（多い日1,400個・ふつうの日1,000個・少ない日600個）。",
+   `売値1個${yen(P.price)}・材料費1個${yen(P.mat)}・間接費（設備の減価償却など）1台1日${yen(P.dep)}（止めていてもかかる）・注文に足りない分は1個${yen(P.short)}の損（急ぎの運送やお客さんへの対応にかかる費用）。設備は${P.maxN}台まで。`]:[
+   `故障はない（<b>可動率100%</b>）。設備1台は${hm(P.day)}で${num(P.cap)}個つくれる。残業はない。`,
+   `注文は日によって変わる（${DAYS().map(([d,t])=>`${t}${num(d)}個`).join("・")}）。`,
    "注文より多くつくった分は売れず、材料費だけかかる。",
-   "お金のルールはステージ1と同じ。"]};
+   "お金のルールは1回目・2回目と同じ。"];
+}
+function staticText(){
+  $("formList").innerHTML=[
+    `<b>可動率</b> ＝ つくっていた時間（緑）÷（つくっていた時間（緑）＋ 止まってしまった時間（赤））`,
+    `<b>稼働率</b> ＝ つくっていた時間（緑）÷（台数 × ${hm(P.day)}）`,
+    `<b>つくった数</b> ＝ つくっていた時間（緑）× 1時間に${num(CFG.perH)}個`,
+    `<b>売上</b> ＝ 注文に出せた数 × ${yen(P.price)}（注文より多くつくっても売れない）`,
+    `<b>材料費</b> ＝ つくった数 × ${yen(P.mat)}`,
+    `<b>間接費（設備の減価償却など）</b> ＝ 台数 × ${yen(P.dep)}（動かしても止めても同じ）`,
+    `<b>欠品の損</b> ＝ 注文に足りなかった数 × ${yen(P.short)}`,
+    `<b>利益</b> ＝ 売上 − 材料費 − 間接費 − 欠品の損`,
+    `<b>ランク</b> S：この条件でいちばんいい台数と同じ利益／A：その90%以上／B：黒字／C：赤字`].map(x=>`<li>${x}</li>`).join("");
+  const tk=`<span>${clock(0)}</span><span>${clock(P.day/2)}</span><span>${clock(P.day)}</span>`;
+  $("ticksFree").innerHTML=tk;
+  $("machSub").innerHTML=`1台 ${hm(P.day)}で<b>${num(P.cap)}個</b>・間接費 <b>1台1日${yen(P.dep)}</b>`;
+  $("mode1").textContent=`${hm(P.day)}ぜんぶ動かす`;
+  if($("tbCap"))$("tbCap").textContent=`1台 ${num(P.cap)}個/日`;
+  $("demandChoices").innerHTML=DAYS().map(([d,t])=>`<button data-d="${d}">${t} ${num(d)}個</button>`).join("");
+  document.querySelectorAll("#demandChoices button").forEach(b=>b.onclick=()=>{D2=+b.dataset.d; syncFree(); idleFree();});
+}
 
 function barW(){ const w=document.querySelector(".wrap"); return Math.max(160,(w?w.clientWidth:560)-120-36); }
 function barsHTML(rs,t){
   return rs.map((st,i)=>{
-    const seg=[]; let p=0;
-    for(let k=0;k<t;k++){ if(st[k]==="g")p++; if(seg.length&&seg[seg.length-1][0]===st[k]) seg[seg.length-1][1]++; else seg.push([st[k],1]); }
-    const lab=(k,l)=>{ const px=l/P.day*barW(); const c={g:["つくっている"],y:["止めている","止め"],r:["止まった","故障"]}[k]; for(const t of c){ if(px>=t.length*11.5+8) return t; } return ""; };
-    return `<div class="mach"><span class="lab">${i+1}台目</span><div class="tl">${seg.map(([k,l])=>`<span class="${k}" style="width:${l/P.day*100}%">${lab(k,l)}</span>`).join("")}</div><span class="cnt">${p}個</span></div>`;
+    const seg=[]; let g=0;
+    for(let k=0;k<t;k++){ if(st[k]==="g")g++; if(seg.length&&seg[seg.length-1][0]===st[k]) seg[seg.length-1][1]++; else seg.push([st[k],1]); }
+    const lab=(k,l)=>{ const px=l/P.day*barW(); const c={g:["つくっている"],y:["止めている","止め"],r:["止まった","故障"]}[k]; for(const tx of c){ if(px>=tx.length*11.5+8) return tx; } return ""; };
+    return `<div class="mach"><span class="lab">${i+1}台目</span><div class="tl">${seg.map(([k,l])=>`<span class="${k}" style="width:${l/P.day*100}%">${lab(k,l)}</span>`).join("")}</div><span class="cnt">${num(Math.floor(g*P.rate+1e-9))}個</span></div>`;
   }).join("");
 }
-const ticks=`<div class="ticks"><span>8:00</span><span>12:00</span><span>16:00</span></div>`;
+const ticks=()=>`<div class="ticks"><span>${clock(0)}</span><span>${clock(P.day/2)}</span><span>${clock(P.day)}</span></div>`;
 function kinds(){
   return `<div class="two"><div class="kind" style="--k:var(--down)"><h3>赤：止まってしまった</h3><p>動かしたいのに、故障で止まった時間。</p><p class="name">${RB}で見る</p><p>100%をめざす</p></div>
   <div class="kind" style="--k:var(--hold)"><h3>黄：止めている</h3><p>注文の分をつくり終えたので、わざと止めている時間。</p><p class="name">${RK}で見る</p><p>注文しだい。低くてもいい</p></div></div>
@@ -354,9 +391,10 @@ function kinds(){
 }
 function animate(rs,onFrame,onEnd){
   clearInterval(timer); T=0; running=true; lock();
-  timer=setInterval(()=>{ T=Math.min(P.day,T+(fast?24:4)); onFrame(); if(T>=P.day){clearInterval(timer); timer=null; running=false; lock(); onEnd();} }, reduce?20:40);
+  const step=Math.max(1,Math.round(P.day/120));
+  timer=setInterval(()=>{ T=Math.min(P.day,T+(fast?step*6:step)); onFrame(); if(T>=P.day){clearInterval(timer); timer=null; running=false; lock(); onEnd();} }, reduce?20:40);
 }
-function lock(){ $("t1").disabled=running; $("t2").disabled=running; }
+function lock(){ ["t1","t2","t3"].forEach(id=>$(id).disabled=running);  }
 
 /* ---------- 紙芝居 ---------- */
 function guide(){
@@ -364,143 +402,143 @@ function guide(){
   $("free").classList.add("hide"); g.classList.remove("hide");
   if(stage===1){
     if(p===1){
-      g.innerHTML=`<div class="pg">STAGE 1 · 1 / 3</div>
-        <p class="q">あなたはこの工場の工場長。<br>今日の注文は <b>1,350個</b>。<br>設備は1台で1日 <b>480個</b> つくれる。<br>何台にする？</p>
+      g.innerHTML=`<div class="pg">1回目 · 1 / 3</div>
+        <p class="q">あなたはこの工場の工場長。<br>今日の注文は <b>${num(P.d1)}個</b>。<br>設備は1台で1日 <b>${num(P.cap)}個</b> つくれる。<br>何台にする？</p> <p class="sub" style="margin:-4px 0 10px">帯の色：<b style="color:var(--down)">赤</b>＝故障で止まってしまった時間　<b style="color:#9A6E00">黄</b>＝注文の分をつくり終えて止めている時間</p>
         <div class="row"><span class="sub">設備の台数</span><div class="stepper"><button id="gdn" aria-label="減らす">−</button><output>${N[1]}台</output><button id="gup" aria-label="増やす">＋</button></div></div>
-        <div class="navs"><button class="primary" id="gnext">この台数で1日を動かす</button></div>
-        <button class="skip" id="gskip">説明をとばして自由にためす</button>`;
+        <div class="navs"><button class="primary" id="gnext">この台数で1日を動かす</button></div>`;
       $("gdn").onclick=()=>{N[1]=Math.max(1,N[1]-1);guide();}; $("gup").onclick=()=>{N[1]=Math.min(P.maxN,N[1]+1);guide();};
-      $("gnext").onclick=()=>{G[1]=2;guide();}; $("gskip").onclick=()=>{G[1]=0;freeMode();};
+      $("gnext").onclick=()=>{G[1]=2;guide();};
     } else if(p===2){
       const rs=plan(1,N[1],P.d1,false,false);
       const draw=()=>{const s=tally(rs,P.d1,T), fin=T>=P.day;
-        g.innerHTML=`<div class="pg">STAGE 1 · 2 / 3 · ${N[1]}台で1日</div>
-          <div class="machines">${barsHTML(rs,T)}</div>${ticks}
+        g.innerHTML=`<div class="pg">1回目 · 2 / 3 · ${N[1]}台で1日</div>
+          <div class="machines">${barsHTML(rs,T)}</div>${ticks()}
           ${fin?`<p class="say ${s.short?"bad":""}">${s.short?`注文に ${num(s.short)}個 たりない`:"注文に間に合った"}</p>
           <p class="sub" style="margin:-8px 0 0">利益 ${yen(s.profit)}</p>
-          <p class="say">帯の中に<b style="color:var(--down)">赤いところ</b>がある。これは何？</p>
-          <div class="navs"><button class="ghost" id="gback">← 台数を変える</button><button class="primary" id="gnext">赤ってなに？</button></div>`:""}`;
+          ${s.r?`<p class="say">${s.short?"どうする？　台数をふやす？　故障を減らす？":"帯の赤は、故障で止まってしまった時間。"}</p>`:`<p class="say">この台数では赤（故障で止まる時間）が出なかった。</p>`}
+          <div class="navs"><button class="ghost" id="gback">やり直す</button><button class="primary" id="gnext">次へ</button></div>`:""}`;
         if(fin){$("gback").onclick=()=>{G[1]=1;guide();}; $("gnext").onclick=()=>{G[1]=3;guide();};}
       };
       animate(rs,draw,draw); draw();
     } else {
-      const rs=plan(1,N[1],P.d1,false,false), s=tally(rs,P.d1), B=s.g/(s.g+s.r), K=s.g/(s.n*P.day);
+      const rs=plan(1,N[1],P.d1,false,false), s=tally(rs,P.d1), B=s.g+s.r?s.g/(s.g+s.r):1, K=s.g/(s.n*P.day);
       const wr=best(1,P.d1,false,false), nr=best(1,P.d1,true,false);
-      g.innerHTML=`<div class="pg">STAGE 1 · 3 / 3</div>
+      g.innerHTML=`<div class="pg">1回目 · 3 / 3</div>
         <p class="say">設備が動いていない時間には、2種類ある。</p>${kinds()}
-        <div class="mini"><div class="meter"><div class="k">今日の${RB}</div><div class="v">${pc(B)}</div></div><div class="meter"><div class="k">今日の${RK}</div><div class="v">${pc(K)}</div></div><div class="meter"><div class="k">赤の時間（1台あたり）</div><div class="v" style="font-size:1.1rem">${hm(redPer(rs))}</div><div class="f">${s.n}台の延べ ${hm(s.r)}</div></div></div>
-        <p class="say">この工場では赤があるので、いちばんいい台数は <b>${wr.n}台</b>。もし赤がなければ <b>${nr.n}台</b> ですむ。赤は「設備を買いすぎる」というお金になっている。</p>
-        <div class="navs"><button class="primary" id="gnext">自由にためす</button><button class="ghost" id="gto2">ステージ2へ進む →</button></div>`;
-      $("gnext").onclick=()=>{G[1]=0;freeMode();};
-      $("gto2").onclick=()=>{G[1]=0;goStage(2);};
+        <div class="mini"><div class="meter"><div class="k">今日の${RB}</div><div class="v">${pc(B)}</div></div><div class="meter"><div class="k">今日の${RK}</div><div class="v">${pc(K)}</div></div><div class="meter"><div class="k">故障の時間（1台あたり）</div><div class="v" style="font-size:1.1rem">${hm(redPer(rs))}</div><div class="f">${s.n}台の延べ ${hm(s.r)}</div></div></div>
+        <p class="say">故障のあいだは、設備はつくれない。そのぶん、注文に足りなくなるか、設備を多く持つことになる。台数と故障の有無を変えると利益がどう変わるかは、2回目でくらべる。</p>
+        <div class="navs"><button class="ghost" id="gback">やり直す</button><button class="primary" id="gnext">次へ：2回目 →</button></div>`;
+      $("gback").onclick=()=>{G[1]=1;guide();};
+      $("gnext").onclick=()=>goRound(2);
     }
   } else {
+    const n=n2(), dl=CFG.dl;
     if(p===1){
-      g.innerHTML=`<div class="pg">STAGE 2 · 1 / 3</div>
-        <p class="q">故障をなくした工場（可動率100%）。設備は <b>3台</b>。<br>今日は注文が少ない日で <b>600個</b>。<br>本社から「稼働率が低い。もっと動かせ」と言われている。<br>どうする？</p>
-        <div class="navs"><button class="primary" id="gA">注文の分だけつくって止める</button><button class="primary" id="gB">8時間ぜんぶ動かす</button></div>
-        <button class="skip" id="gskip">説明をとばして自由にためす</button>
-        <button class="skip" id="gs1">← ステージ1にもどる</button>`;
-      $("gs1").onclick=()=>goStage(1);
+      g.innerHTML=`<div class="pg">3回目 前半 · 1 / 3</div>
+        <p class="q">故障をなくした工場（可動率100%）。設備は <b>${n}台</b>。<br>今日は注文が少ない日で <b>${num(dl)}個</b>。<br>本社から「稼働率が低い。もっと動かせ」と言われている。<br>どうする？</p>
+        <div class="navs"><button class="primary" id="gA">注文の分だけつくって止める</button><button class="primary" id="gB">${hm(P.day)}ぜんぶ動かす</button></div>
+`;
       $("gA").onclick=()=>{gFull=false;G[2]=2;guide();}; $("gB").onclick=()=>{gFull=true;G[2]=2;guide();};
-      $("gskip").onclick=()=>{G[2]=0;freeMode();};
     } else if(p===2){
-      const rs=plan(2,3,600,false,gFull);
-      const draw=()=>{const s=tally(rs,600,T), fin=T>=P.day, K=T?s.g/(3*T):0;
-        g.innerHTML=`<div class="pg">STAGE 2 · 2 / 3 · ${gFull?"8時間ぜんぶ動かす":"注文の分だけつくる"}</div>
-          <div class="machines">${barsHTML(rs,T)}</div>${ticks}
+      const rs=plan(2,n,dl,false,gFull); let pushed=false;
+      const draw=()=>{const s=tally(rs,dl,T), fin=T>=P.day, K=T?s.g/(n*T):0;
+        if(fin&&!pushed){pushed=true; HS[3].push({d:dl,n,red:false,full:gFull,made:s.made,over:s.made-s.sold,short:s.short,B:1,K,profit:s.profit});}
+        g.innerHTML=`<div class="pg">3回目 前半 · 2 / 3 · ${gFull?`${hm(P.day)}ぜんぶ動かす`:"注文の分だけつくる"}</div>
+          <div class="machines">${barsHTML(rs,T)}</div>${ticks()}
           ${fin?`<div class="mini"><div class="meter"><div class="k">${RK}</div><div class="v">${pc(K)}</div></div><div class="meter"><div class="k">売れ残り</div><div class="v">${num(s.made-s.sold)}個</div></div><div class="meter ${s.profit<0?"bad":""}"><div class="k">利益</div><div class="v" style="font-size:1.1rem">${yen(s.profit)}</div></div></div>
-          <p class="say">${gFull?"稼働率は100%になった。でも売れない物が840個できて、赤字になった。":"稼働率は42%。でも黒字。帯の中の<b style=\"color:#9A6E00\">黄色いところ</b>は何？"}</p>
-          <div class="navs"><button class="ghost" id="gother">${gFull?"注文の分だけつくってみる":"8時間ぜんぶ動かしてみる"}</button><button class="primary" id="gnext">黄ってなに？</button></div>`:""}`;
+          <p class="say">${gFull?`稼働率は${pc(K)}になった。でも売れない物が${num(s.made-s.sold)}個できて、利益は${yen(s.profit)}になった。`:`稼働率は${pc(K)}。利益は${yen(s.profit)}。止めている時間（<b style="color:#9A6E00">黄</b>）が長い。これは悪いこと？`}</p>
+          <div class="navs"><button class="ghost" id="gother">${gFull?"注文の分だけつくってみる":`${hm(P.day)}ぜんぶ動かしてみる`}</button><button class="primary" id="gnext">次へ</button></div><div class="box" style="margin-top:12px">${histHTML(3)}</div>`:""}`;
         if(fin){$("gother").onclick=()=>{gFull=!gFull;guide();}; $("gnext").onclick=()=>{G[2]=3;guide();};}
       };
       animate(rs,draw,draw); draw();
     } else {
-      const a=tally(plan(2,3,600,false,false),600), b=tally(plan(2,3,600,false,true),600);
-      g.innerHTML=`<div class="pg">STAGE 2 · 3 / 3</div>
-        <p class="say">黄は「注文の分をつくり終えたから止めている」時間。異常ではない。</p>${kinds()}
-        <div class="cwrap"><table class="cd"><thead><tr><th></th><th>注文の分だけ</th><th>8時間ぜんぶ</th></tr></thead><tbody>
+      const a=tally(plan(2,n,dl,false,false),dl), b=tally(plan(2,n,dl,false,true),dl), nMin=ceilN(dl);
+      g.innerHTML=`<div class="pg">3回目 前半 · 3 / 3</div>
+        <p class="say">止めている時間（黄）は「注文の分をつくり終えたから止めている」時間。異常ではない。</p>${kinds()}
+        <div class="cwrap"><table class="cd"><thead><tr><th></th><th>注文の分だけ</th><th>${hm(P.day)}ぜんぶ</th></tr></thead><tbody>
           <tr><td>${RB}</td><td class="r">100%</td><td class="r">100%</td></tr>
-          <tr><td>${RK}</td><td class="r">${pc(a.g/(3*P.day))}</td><td class="r">${pc(b.g/(3*P.day))}</td></tr>
+          <tr><td>${RK}</td><td class="r">${pc(a.g/(n*P.day))}</td><td class="r">${pc(b.g/(n*P.day))}</td></tr>
           <tr><td>利益</td><td class="r">${yen(a.profit)}</td><td class="r">${yen(b.profit)}</td></tr></tbody></table></div>
-        <p class="say">稼働率は注文で決まる。注文が少ない日に黄を埋めると、造りすぎになる。注文と設備の能力がちょうど合う日だけ、稼働率100%でも造りすぎにならない。</p><p class="say">ただし、600個なら2台でもつくれる（利益${yen(tally(plan(2,2,600,false,false),600).profit)}）。黄は異常ではないけれど、設備を持ちすぎていないかは別に考える。</p>
-        <div class="navs"><button class="primary" id="gnext">自由にためす</button></div>`;
+        <p class="say">稼働率は注文で決まる。注文が少ない日に止めている時間（黄）を埋めて動かすと、造りすぎになる。注文と設備の能力がちょうど合う日だけ、稼働率100%でも造りすぎにならない。</p>
+        <div class="navs"><button class="ghost" id="gback">やり直す</button><button class="primary" id="gnext">次へ：3回目 後半（注文を変えてためす）→</button></div>`;
+      $("gback").onclick=()=>{G[2]=1;guide();};
       $("gnext").onclick=()=>{G[2]=0;freeMode();};
     }
   }
 }
 
 /* ---------- 自由にためす ---------- */
-let FOUND1=false; const FOUND2=new Set(); let SUMSHOWN=false;
+let FOUND1=false; let FOUND2=new Set(); let SUMSHOWN=false;
 function goalUI(){
   const ok=t=>`<span style="color:var(--good);font-weight:700">✓ ${t}</span>`, no=t=>`<span class="sub">□ ${t}</span>`;
   if(stage===1){
     $("goal").innerHTML=`<h3>ゴール</h3><p style="margin:4px 0 0">この工場（故障あり）で、いちばんもうかる台数を見つけよう。</p><p style="margin:6px 0 0">${FOUND1?ok("いちばんもうかる台数を見つけた"):no("まだ")}</p>`;
-    $("toS2").className=FOUND1?"primary":"ghost";
+    $("nextR").className=FOUND1?"primary":"ghost";
   } else {
-    const L=[[1400,"多い日"],[1000,"ふつうの日"],[600,"少ない日"]];
-    $("goal").innerHTML=`<h3>ゴール</h3><p style="margin:4px 0 0">3つの注文それぞれで、いちばんもうかる台数とつくり方を見つけよう。</p><p style="margin:6px 0 0;display:flex;gap:14px;flex-wrap:wrap">${L.map(([d,t])=>FOUND2.has(d)?ok(t):no(t)).join("")}</p>`;
-    $("showSum").className=FOUND2.size===3?"primary":"ghost";
+    $("goal").innerHTML=`<h3>ゴール</h3><p style="margin:4px 0 0">3つの注文それぞれで、いちばんもうかる台数とつくり方を見つけよう。</p><p style="margin:6px 0 0;display:flex;gap:14px;flex-wrap:wrap">${DAYS().map(([d,t])=>FOUND2.has(d)?ok(t):no(t)).join("")}</p>`;
+    $("showSum").className=FOUND2.size>=new Set(DAYS().map(x=>x[0])).size?"primary":"ghost";
   }
 }
+function allFound(){ return DAYS().every(([d])=>FOUND2.has(d)); }
 function showSummary(done){
   const el=$("summary"); el.classList.remove("hide");
   el.innerHTML=`<div class="pg">まとめ</div>
     ${done?`<p class="say" style="color:var(--good);font-weight:700">3つの注文すべてで、いちばんもうかる台数を見つけました。</p>`:""}
     <p class="say">設備が動いていない時間には、2種類ある。</p>${kinds()}
     <ul style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px">
-      <li><b>止まる工場</b>（赤）は直す。赤があると、取り返すために設備を多く持つことになる。${RB}は100%をめざす。</li>
+      <li><b>止まる工場</b>（赤）は直す。故障があると、取り返すために設備を多く持つことになる。${RB}は100%をめざす。</li>
       <li><b>止める工場</b>（黄）はそれでいい。注文の分をつくったら止める。${RK}は注文しだいで、低くてもいい。</li>
-      <li>黄を埋めようとして動かすと造りすぎになる。黄が多いときは、設備を持ちすぎていないかを考える。</li>
+      <li>止めている時間（黄）を埋めようとして動かすと造りすぎになる。止めている時間が多いときは、設備を持ちすぎていないかを考える。</li>
+      ${ceilN(CFG.dl)<n2()?`<li>${num(CFG.dl)}個の日は、${ceilN(CFG.dl)}台でもつくれる（利益${yen(tally(plan(2,ceilN(CFG.dl),CFG.dl,false,false),CFG.dl).profit)}）。${n2()}台のままより利益が多い。</li>`:""}
     </ul>`;
   el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
 }
 function freeMode(){
   $("guide").classList.add("hide"); $("free").classList.remove("hide");
   $("demandChoices").classList.toggle("hide",stage!==2); $("opt1").classList.toggle("hide",stage!==1); $("opt2").classList.toggle("hide",stage!==2);
-  $("stageNav").classList.toggle("hide",stage!==1); $("toS1").classList.toggle("hide",stage!==2);
+  $("nextR").classList.toggle("hide",stage!==1); histUI();
   $("sumNav").classList.toggle("hide",stage!==2); if(stage!==2) $("summary").classList.add("hide");
   goalUI();
   syncFree(); idleFree();
 }
-function goStage(n){ stage=n; show(); document.querySelector(".wrap").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"}); }
+function goRound(r){ round=r; stage=r===3?2:1; if(r===1)G[1]=1; if(r===2){G[1]=0; noRed=false; N[1]=Math.min(P.maxN,ceilN(P.d1));} if(r===3)G[2]=1; show(); document.querySelector(".wrap").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"}); }
 function syncFree(){
   $("orderN").innerHTML=`${num(demand())}<small>個</small>`;
   $("orderSub").textContent=stage===1?"毎日同じ":"日によって変わる";
   document.querySelectorAll("#demandChoices button").forEach(b=>{b.setAttribute("aria-pressed",String(+b.dataset.d===D2)); b.disabled=running;});
-  $("noRed").setAttribute("aria-pressed",String(noRed)); $("noRed").textContent=noRed?"赤をもどす（止まってしまう72分あり）":"赤をなくしてみる（可動率100%）";
+  $("noRed").setAttribute("aria-pressed",String(noRed)); $("noRed").textContent=noRed?`故障をもどす（止まってしまう${hm(redTotal())}あり）`:"故障をなくしてみる（可動率100%）";
   $("mode0").setAttribute("aria-pressed",String(!full)); $("mode1").setAttribute("aria-pressed",String(full));
-  [$("noRed"),$("mode0"),$("mode1"),$("toS2"),$("toS1")].forEach(b=>b.disabled=running);
-  $("nv").innerHTML=`${N[stage]}台<small>¥10,000/日</small>`;
+  [$("noRed"),$("mode0"),$("mode1"),$("again"),$("nextR")].forEach(b=>b.disabled=running);
+  $("nv").innerHTML=`${N[stage]}台<small>${yen(P.dep)}/日</small>`;
   $("dn").disabled=running||N[stage]<=1; $("up").disabled=running||N[stage]>=P.maxN;
   $("start").disabled=running; $("start").textContent=running?"動いています…":"1日を動かす";
   $("fast").classList.toggle("hide",!running);
 }
 function idleFree(){
   if(running) return;
-  rows=plan(stage,N[stage],demand(),noRed,full); T=0;
+  rows=plan(stage,N[stage],demand(),noRed,stage===2&&full); T=0;
   $("machines").innerHTML=barsHTML(rows,0);
   ["result","money","calcData"].forEach(id=>$(id).classList.add("hide"));
 }
 function startFree(){
-  rows=plan(stage,N[stage],demand(),noRed,full); fast=false; $("fast").setAttribute("aria-pressed","false");
+  rows=plan(stage,N[stage],demand(),noRed,stage===2&&full); fast=false; $("fast").setAttribute("aria-pressed","false");
   ["result","money","calcData"].forEach(id=>$(id).classList.add("hide"));
   animate(rows,()=>{$("machines").innerHTML=barsHTML(rows,T); syncFree();},finishFree); syncFree();
 }
 function finishFree(){
   syncFree();
-  const d=demand(), s=tally(rows,d), n=s.n, B=s.g+s.r?s.g/(s.g+s.r):1, K=s.g/(n*P.day), bst=stage===2?[best(2,d,false,false),best(2,d,false,true)].reduce((a,b)=>b.profit>a.profit?b:a):best(stage,d,noRed,full);
-  const g=s.profit>=bst.profit?"S":s.profit>=bst.profit*0.9?"A":s.profit>=0?"B":"C";
+  const d=demand(), s=tally(rows,d), n=s.n, B=s.g+s.r?s.g/(s.g+s.r):1, K=s.g/(n*P.day), bst=stage===2?[best(2,d,false,false),best(2,d,false,true)].reduce((a,b)=>b.profit>a.profit?b:a):best(stage,d,noRed,false);
+  const g=s.profit>=bst.profit-1e-6?"S":(bst.profit>0&&s.profit>=bst.profit*0.9)?"A":s.profit>=0?"B":"C";
   let msg;
   if(stage===1){
-    if(s.short) msg=`注文に${num(s.short)}個たりない。赤（1台あたり${hm(redPer(rows))}・${s.n}台の延べ${hm(s.r)}）のぶん、つくれなかった。`;
-    else if(!noRed) msg=`間に合った。赤（1台あたり${hm(redPer(rows))}）があるので、可動率は${pc(B)}。「赤をなくしてみる」で何台ですむかくらべてみよう。`;
-    else msg=`赤がないと${best(1,d,true,false).n}台で間に合う。赤があると${best(1,d,false,false).n}台。その差が毎日の赤のコスト。`;
+    if(s.short) msg=`注文に${num(s.short)}個たりない。${s.r?`故障（1台あたり${hm(redPer(rows))}・${s.n}台の延べ${hm(s.r)}）のぶん、つくれなかった。`:"設備の能力そのものが注文に足りない。"}`;
+    else if(!noRed) msg=`間に合った。${s.r?`故障（1台あたり${hm(redPer(rows))}）があるので、可動率は${pc(B)}。`:""}「故障をなくしてみる」で何台ですむかくらべてみよう。`;
+    else msg=`故障がないと${best(1,d,true,false).n}台で間に合う。故障があると${best(1,d,false,false).n}台。その差が毎日の故障のコスト。`;
   } else {
-    if(full) msg=`稼働率は${pc(K)}。でも${num(s.made-s.sold)}個が売れずに残り、材料費${yen((s.made-s.sold)*P.mat)}がまるごと損。`;
+    if(full) msg=`稼働率は${pc(K)}。${s.made>s.sold?`でも${num(s.made-s.sold)}個が売れずに残り、材料費${yen((s.made-s.sold)*P.mat)}がまるごと損。`:""}`;
     else if(s.short) msg=`注文に${num(s.short)}個たりない。設備の能力そのものが注文に足りない。`;
-    else if(K<0.995) msg=`稼働率は${pc(K)}。でも可動率は${pc(B)}のまま。黄は注文の分をつくり終えて止めている時間で、異常ではない。ただし設備を持ちすぎていないかは別の話。台数を減らせないか、ためしてみよう。`;
-    else msg=`注文と設備の能力がちょうど合うので、黄はほとんどない。こういう日は稼働率100%でも造りすぎにならない。大事なのは稼働率を上げることではなく、注文に合わせてつくること。`;
+    else if(K<0.995) msg=`稼働率は${pc(K)}。でも可動率は${pc(B)}のまま。止めている時間（黄）は、注文の分をつくり終えたから止めている時間で、異常ではない。ただし設備を持ちすぎていないかは別の話。台数を減らせないか、ためしてみよう。`;
+    else msg=`注文と設備の能力がちょうど合うので、止めている時間（黄）はほとんどない。こういう日は稼働率100%でも造りすぎにならない。大事なのは稼働率を上げることではなく、注文に合わせてつくること。`;
   }
   const r=$("result"); r.classList.remove("hide");
   r.innerHTML=`<div class="grade"><div class="letter ${g}">${g}</div><div><p>今日の利益</p><p class="big">${yen(s.profit)}</p><p class="note">${g==="S"?"<b style=\"color:var(--good)\">この注文でいちばんもうかる台数です</b>":`いちばんもうかるときの利益 ${yen(bst.profit)}`}</p></div></div>
@@ -508,45 +546,83 @@ function finishFree(){
     <div class="lesson"><p>${msg}</p></div>
     <div class="lesson trainers"><h4>研修や授業で使う方へ</h4><p>稼働時間 能力 故障 注文 価格を自分の工場に合わせて変えられる<a href="/ja/games/kadou/#pro">Pro版</a>もあります（4,500円から）。ほかのゲームは <a href="/ja/#games">Mendomi Lab</a> にあります。</p><p style="margin-top:6px">自分の工場や授業に合わせたいときや 少し話してみたいときは <a href="/ja/consult/" target="_blank" rel="noopener">気軽に聞いてください（最初の1往復は無料）→</a></p></div>`;
   $("ledger").innerHTML=
-    `<tr><td>売上<br><small>注文に出せた ${num(s.sold)}個 × ¥100</small></td><td>${yen(s.sales)}</td></tr>`+
-    `<tr><td class="minus">材料費<br><small>つくった ${num(s.made)}個 × ¥40</small></td><td class="minus">−${yen(s.mat)}</td></tr>`+
-    `<tr><td class="minus">減価償却<br><small>${n}台 × ¥10,000（止めていてもかかる）</small></td><td class="minus">−${yen(s.dep)}</td></tr>`+
-    `<tr><td class="minus">欠品の損<br><small>たりない ${num(s.short)}個 × ¥200</small></td><td class="minus">−${yen(s.sh)}</td></tr>`+
+    `<tr><td>売上<br><small>注文に出せた ${num(s.sold)}個 × ${yen(P.price)}</small></td><td>${yen(s.sales)}</td></tr>`+
+    `<tr><td class="minus">材料費<br><small>つくった ${num(s.made)}個 × ${yen(P.mat)}</small></td><td class="minus">−${yen(s.mat)}</td></tr>`+
+    `<tr><td class="minus">間接費（設備の減価償却など）<br><small>${n}台 × ${yen(P.dep)}（止めていてもかかる）</small></td><td class="minus">−${yen(s.dep)}</td></tr>`+
+    `<tr><td class="minus">欠品の損<br><small>たりない ${num(s.short)}個 × ${yen(P.short)}</small></td><td class="minus">−${yen(s.sh)}</td></tr>`+
     `<tr class="total"><td>今日の利益</td><td>${yen(s.profit)}</td></tr>`;
   $("calcBody").innerHTML=`<div class="cwrap"><table class="cd"><tbody>
-    <tr><td>時間の内訳</td><td>緑 ${hm(s.g)} ＋ 黄 ${hm(s.y)} ＋ 赤 ${hm(s.r)} ＝ ${n}台 × 8時間<small>台数ぶんを足した延べの時間</small></td></tr>
+    <tr><td>時間の内訳</td><td>緑 ${hm(s.g)} ＋ 黄 ${hm(s.y)} ＋ 赤 ${hm(s.r)} ＝ ${n}台 × ${hm(P.day)}<small>台数ぶんを足した延べの時間</small></td></tr>
     <tr><td>可動率<small>べきどうりつ</small></td><td>緑 ${hm(s.g)} ÷（緑 ${hm(s.g)} ＋ 赤 ${hm(s.r)}）＝ <b>${pc(B)}</b></td></tr>
-    <tr><td>稼働率<small>かせどうりつ</small></td><td>緑 ${hm(s.g)} ÷（${n}台 × 8時間）＝ <b>${pc(K)}</b></td></tr>
+    <tr><td>稼働率<small>かせどうりつ</small></td><td>緑 ${hm(s.g)} ÷（${n}台 × ${hm(P.day)}）＝ <b>${pc(K)}</b></td></tr>
     <tr><td>利益</td><td>${yen(s.sales)} − ${yen(s.mat)} − ${yen(s.dep)} − ${yen(s.sh)} ＝ <b>${yen(s.profit)}</b></td></tr>
     <tr><td>ランク</td><td>利益 ${yen(s.profit)}／いちばんもうかるときの利益 ${yen(bst.profit)} ＝ <b>${g}</b><small>S：同じ／A：90%以上／B：黒字／C：赤字</small></td></tr></tbody></table></div>`;
+  if(round===2||round===3){ HS[round].push({d,n,red:!noRed,full,made:s.made,over:s.made-s.sold,short:s.short,B,K,profit:s.profit}); histUI(); }
   if(g==="S"){ if(stage===1&&!noRed) FOUND1=true; if(stage===2) FOUND2.add(d); }
   goalUI();
-  if(stage===2&&FOUND2.size===3&&!SUMSHOWN){ SUMSHOWN=true; showSummary(true); }
+  if(stage===2&&allFound()&&!SUMSHOWN){ SUMSHOWN=true; showSummary(true); }
   $("money").classList.remove("hide"); $("calcData").classList.remove("hide");
   r.scrollIntoView({behavior:reduce?"auto":"smooth",block:"nearest"});
 }
 
+function histUI(){
+  const h=$("hist"); if(round===1||!HS[round].length){h.classList.add("hide"); return;}
+  h.classList.remove("hide"); h.innerHTML=histHTML(round);
+}
+function histHTML(rd){
+  const HIST=HS[rd], r3=rd===3;
+  const head=r3?`<th>注文</th><th>台数</th><th>つくり方</th><th>つくった数</th><th>売れ残り</th><th>たりない数</th><th>${RK}</th><th>利益</th>`:`<th>台数</th><th>故障</th><th>つくった数</th><th>たりない数</th><th>${RB}</th><th>${RK}</th><th>利益</th>`;
+  const row=x=>r3?`<td class="r">${num(x.d)}個</td><td class="r">${x.n}台</td><td>${x.full?`${hm(P.day)}ぜんぶ`:"注文の分だけ"}</td><td class="r">${num(x.made)}個</td><td class="r">${num(x.over)}個</td><td class="r">${num(x.short)}個</td><td class="r">${pc(x.K)}</td><td class="r">${yen(x.profit)}</td>`:`<td class="r">${x.n}台</td><td>${x.red?"あり":"なし"}</td><td class="r">${num(x.made)}個</td><td class="r">${num(x.short)}個</td><td class="r">${pc(x.B)}</td><td class="r">${pc(x.K)}</td><td class="r">${yen(x.profit)}</td>`;
+  return `<h3>くらべる表（動かした順）</h3><div class="cwrap"><table class="cd"><thead><tr>${head}</tr></thead><tbody>${HIST.map(x=>`<tr>${row(x)}</tr>`).join("")}</tbody></table></div>`;
+}
+
+/* ---------- 設定パネル ---------- */
+function buildSettings(){
+  $("sgrid").innerHTML=FIELDS.map(f=>f[0]==="h"?`<h5>${f[1]}</h5>`:
+   `<label>${f[1]}<input id="f_${f[0]}" ${f[0]==="cur"?'type="text" maxlength="4"':`type="number" min="${f[2]}" max="${f[3]}" step="${f[4]}"`} value="${CFG[f[0]]}"></label>`).join("");
+}
+function readSettings(){
+  const c=JSON.parse(JSON.stringify(CFG)); let bad=null;
+  for(const f of FIELDS){ if(f[0]==="h") continue;
+    const el=$("f_"+f[0]);
+    if(f[0]==="cur"){c.cur=(el.value||"¥").slice(0,4); continue;}
+    const v=Number(el.value);
+    if(el.value===""||!isFinite(v)||v<f[2]||v>f[3]){bad=f[1]; break;}
+    c[f[0]]=f[4]===1?Math.round(v):v;
+  }
+  if(!bad && c.day*c.perH/60<1) bad="1台が1日に1個もつくれない設定です（稼働時間か1時間につくる数）";
+  return bad?{bad}:{c};
+}
+function useCfg(c,msg){
+  CFG=c; applyCfg(); staticText(); 
+  N[1]=Math.min(P.maxN,ceilN(P.d1)); N[2]=Math.min(P.maxN,ceilN(CFG.dm)); D2=CFG.dl;
+  FOUND1=false; FOUND2=new Set(); SUMSHOWN=false; $("summary").classList.add("hide");
+  HS[2]=[]; HS[3]=[]; round=1; stage=1; G[1]=1; G[2]=1; noRed=false; full=false; show();
+  $("smsg").textContent=msg||"";
+}
+
 /* ---------- 共通 ---------- */
 function show(){
-  $("t1").setAttribute("aria-pressed",String(stage===1)); $("t2").setAttribute("aria-pressed",String(stage===2));
-  $("rules").innerHTML=RULES[stage].map(x=>`<li>${x}</li>`).join("");
+  [1,2,3].forEach(i=>$("t"+i).setAttribute("aria-pressed",String(round===i)));
+  $("rules").innerHTML=rulesFor(stage).map(x=>`<li>${x}</li>`).join("");
   clearInterval(timer); timer=null; running=false; lock();
-  if(G[stage]) guide(); else freeMode();
+  if(round===2) freeMode(); else if(G[stage]) guide(); else freeMode();
 }
-$("t1").onclick=()=>{stage=1; show();};
-$("t2").onclick=()=>{stage=2; show();};
+$("t1").onclick=()=>goRound(1);
+$("t2").onclick=()=>goRound(2);
+$("t3").onclick=()=>goRound(3);
 $("dn").onclick=()=>{N[stage]=Math.max(1,N[stage]-1); syncFree(); idleFree();};
 $("up").onclick=()=>{N[stage]=Math.min(P.maxN,N[stage]+1); syncFree(); idleFree();};
 $("noRed").onclick=()=>{noRed=!noRed; syncFree(); idleFree();};
 $("mode0").onclick=()=>{full=false; syncFree(); idleFree();};
 $("mode1").onclick=()=>{full=true; syncFree(); idleFree();};
-document.querySelectorAll("#demandChoices button").forEach(b=>b.onclick=()=>{D2=+b.dataset.d; syncFree(); idleFree();});
 $("start").onclick=startFree;
 $("fast").onclick=()=>{fast=!fast; $("fast").setAttribute("aria-pressed",String(fast));};
-$("toS2").onclick=()=>goStage(2);
-$("showSum").onclick=()=>showSummary(FOUND2.size===3);
-$("toS1").onclick=()=>goStage(1);
-$("replay").onclick=()=>{G[stage]=1; show();};
+$("nextR").onclick=()=>goRound(3);
+$("again").onclick=()=>{ if(round===2){HS[2]=[]; goRound(2);} else {D2=CFG.dl; full=false; N[2]=Math.min(P.maxN,ceilN(CFG.dm)); HS[3]=[]; FOUND2=new Set(); SUMSHOWN=false; $("summary").classList.add("hide"); freeMode();} };
+$("showSum").onclick=()=>showSummary(allFound());
+staticText(); 
+N[1]=Math.min(P.maxN,ceilN(P.d1)); N[2]=Math.min(P.maxN,ceilN(CFG.dm));
 show();
 })();
 </script>
